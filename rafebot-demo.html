@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAFEbot — Panel de Operaciones</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f7;color:#1a1a2e;display:flex;height:100vh;overflow:hidden;font-size:14px;}
+.sidebar{width:220px;min-width:220px;background:#0f1623;display:flex;flex-direction:column;height:100vh;}
+.sidebar-header{padding:18px 14px 14px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.logo-wrap{display:flex;align-items:center;gap:10px;}
+.logo-badge{width:36px;height:36px;background:linear-gradient(135deg,#4169e1,#2952cc);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(65,105,225,0.4);}
+.logo-badge svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;}
+.logo-name{font-size:15px;font-weight:700;color:#fff;}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.3);margin-top:1px;}
+.sidebar-nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.nav-label{font-size:11px;font-weight:600;color:rgba(255,255,255,0.2);text-transform:uppercase;letter-spacing:.12em;padding:0 10px;margin:14px 0 5px;}
+.nav-label:first-child{margin-top:2px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px;cursor:pointer;color:rgba(255,255,255,0.45);font-size:13px;transition:all .15s;margin-bottom:1px;}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.8);}
+.nav-item.active{background:#4169e1;color:#fff;font-weight:500;}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;}
+.nav-badge{margin-left:auto;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center;}
+.nb-red{background:#ef4444;animation:pulse-badge 2s ease-in-out infinite;}
+.nb-amber{background:#f59e0b;}
+@keyframes pulse-badge{0%,100%{opacity:1;}50%{opacity:.55;}}
+.sidebar-user{padding:11px 13px;border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:9px;}
+.user-av{width:30px;height:30px;border-radius:50%;background:#4169e1;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;}
+.user-name{font-size:12px;font-weight:500;color:#fff;}
+.user-role{font-size:10px;color:rgba(255,255,255,0.35);}
+.online-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0;margin-left:auto;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:#fff;border-bottom:1px solid #e4e7f0;padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.topbar-title{font-size:15px;font-weight:600;color:#1a1a2e;}
+.topbar-sub{font-size:11px;color:#8a8fa8;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.diamo-badge{display:flex;align-items:center;gap:5px;background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px;}
+.diamo-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;}
+.clock{font-size:12px;font-weight:500;color:#5a5f7a;font-variant-numeric:tabular-nums;}
+.content{flex:1;overflow-y:auto;padding:20px 24px;}
+.page{display:none;}.page.active{display:block;}
+.page-title{font-size:20px;font-weight:600;color:#1a1a2e;margin-bottom:3px;}
+.page-sub{font-size:12px;color:#8a8fa8;margin-bottom:18px;}
+
+/* BADGES */
+.sb{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:12px;white-space:nowrap;}
+.sb.bot{background:#f0fdf4;color:#15803d;}
+.sb.escalado{background:#fffbeb;color:#d97706;}
+.sb.completado{background:#f3f4f6;color:#6b7280;}
+.sb.intervencion{background:#fef2f2;color:#dc2626;}
+.sb.sinresp{background:#fef2f2;color:#dc2626;}
+.sb.manual-op{background:#f0f4ff;color:#4169e1;}
+.mode-b{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:12px;white-space:nowrap;}
+.mode-b.auto{background:#e0f2fe;color:#0369a1;}
+.mode-b.manual{background:#fef9c3;color:#92400e;}
+.cb{font-size:11px;padding:2px 7px;border-radius:10px;font-weight:500;}
+.cb.wp{background:#dcfce7;color:#15803d;}
+.cb.email{background:#eef1ff;color:#4169e1;}
+
+/* DASHBOARD */
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.mc{background:#fff;border:1px solid #e4e7f0;border-radius:10px;padding:16px 18px;}
+.mc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.mc-label{font-size:11px;color:#8a8fa8;font-weight:700;text-transform:uppercase;letter-spacing:.07em;}
+.mc-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.mc-icon.blue{background:#eef1ff;} .mc-icon.amber{background:#fffbeb;} .mc-icon.green{background:#f0fdf4;} .mc-icon.purple{background:#faf5ff;}
+.mc-val{font-size:30px;font-weight:800;color:#1a1a2e;line-height:1;margin-bottom:4px;}
+.mc-sub{font-size:11px;font-weight:500;}
+.mc-sub.green{color:#22c55e;} .mc-sub.amber{color:#f59e0b;} .mc-sub.muted{color:#8a8fa8;}
+.ai-card{background:#fff;border:1px solid #e4e7f0;border-radius:10px;padding:16px 18px;margin-bottom:18px;display:flex;align-items:flex-start;gap:14px;}
+.ai-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#4169e1,#6d28d9);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ai-icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8;}
+.ai-label{font-size:10px;font-weight:700;color:#8a8fa8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;}
+.ai-text{font-size:13px;color:#1a1a2e;line-height:1.55;font-weight:500;}
+.ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.ai-btn{font-size:11.5px;color:#4169e1;font-weight:500;background:#eef1ff;padding:5px 11px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+.dashboard-grid{display:grid;grid-template-columns:1fr 280px;gap:16px;}
+.section-title{font-size:13px;font-weight:600;color:#1a1a2e;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.section-title a{font-size:11px;font-weight:400;color:#4169e1;cursor:pointer;}
+.tiers-card{background:#fff;border:1px solid #e4e7f0;border-radius:10px;padding:16px 18px;margin-bottom:16px;}
+.tier-slabel{font-size:11px;font-weight:700;color:#b0b5c8;text-transform:uppercase;letter-spacing:.07em;margin:11px 0 5px;display:flex;align-items:center;gap:5px;}
+.tier-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tier-row{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:7px;margin-bottom:3px;cursor:pointer;transition:background .12s;}
+.tier-row:hover{background:#f9fafc;}
+.tier-client{flex:1;font-size:13px;font-weight:500;color:#1a1a2e;}
+.tier-detail{font-size:11px;color:#8a8fa8;}
+.tier-tag{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;white-space:nowrap;}
+.tt-red{background:#fef2f2;color:#dc2626;} .tt-amber{background:#fffbeb;color:#d97706;} .tt-blue{background:#eef1ff;color:#4169e1;}
+.tier-action{font-size:11px;color:#4169e1;cursor:pointer;font-weight:500;white-space:nowrap;}
+.alerts-card{background:#fff;border:1px solid #e4e7f0;border-radius:10px;padding:16px 18px;}
+.alert-item{padding:9px 11px;border-radius:7px;margin-bottom:7px;border-left:3px solid;}
+.alert-item.red{background:#fef2f2;border-color:#ef4444;}
+.alert-item.amber{background:#fffbeb;border-color:#f59e0b;}
+.alert-item.blue{background:#eef1ff;border-color:#4169e1;}
+.alert-item.green{background:#f0fdf4;border-color:#22c55e;}
+.alert-title{font-size:12px;font-weight:600;color:#1a1a2e;margin-bottom:2px;}
+.alert-desc{font-size:12px;color:#8a8fa8;}
+.table-card{background:#fff;border:1px solid #e4e7f0;border-radius:10px;overflow:hidden;}
+.tc-hdr{padding:13px 16px;border-bottom:1px solid #e4e7f0;display:flex;align-items:center;justify-content:space-between;}
+.tc-hdr h3{font-size:13px;font-weight:600;color:#1a1a2e;}
+.table-card table{width:100%;border-collapse:collapse;}
+.table-card th{font-size:10px;font-weight:700;color:#8a8fa8;text-transform:uppercase;letter-spacing:.05em;padding:9px 14px;border-bottom:1px solid #e4e7f0;text-align:left;background:#fafbfc;white-space:nowrap;}
+.table-card td{padding:9px 14px;border-bottom:1px solid #f0f2f7;font-size:12.5px;color:#1a1a2e;}
+.table-card tr:last-child td{border-bottom:none;}
+.table-card tr:hover td{background:#fafbfc;cursor:pointer;}
+.av{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.av.blue{background:#eef1ff;color:#4169e1;} .av.green{background:#f0fdf4;color:#15803d;} .av.amber{background:#fffbeb;color:#d97706;} .av.purple{background:#faf5ff;color:#7c3aed;} .av.red{background:#fef2f2;color:#dc2626;}
+.avc{display:flex;align-items:center;gap:8px;}
+
+/* HISTORIAL TABLE */
+.hist-outer{background:#fff;border:1px solid #e4e7f0;border-radius:10px;overflow:hidden;}
+.hist-toolbar{padding:11px 16px;border-bottom:1px solid #e4e7f0;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.h-search{border:1px solid #e4e7f0;border-radius:7px;padding:6px 11px;font-size:12px;color:#1a1a2e;outline:none;width:230px;background:#fafbfc;}
+.h-search:focus{border-color:#4169e1;background:#fff;}
+.col-btn{border:1px solid #e4e7f0;background:#fff;border-radius:7px;padding:5px 11px;font-size:12px;font-weight:500;color:#5a5f7a;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.h-table{width:100%;border-collapse:collapse;}
+.h-table th{font-size:10px;font-weight:700;color:#8a8fa8;text-transform:uppercase;letter-spacing:.05em;padding:9px 13px;border-bottom:1px solid #e4e7f0;text-align:left;background:#fafbfc;white-space:nowrap;cursor:pointer;}
+.h-table th:hover{color:#4169e1;}
+.h-table td{padding:10px 13px;border-bottom:1px solid #f5f5f7;font-size:12.5px;color:#1a1a2e;}
+.h-table tr:hover td{background:#f0f4ff;cursor:pointer;transition:background .1s;}
+.action-btn{background:none;border:none;cursor:pointer;color:#8a8fa8;padding:5px;border-radius:5px;transition:all .12s;display:inline-flex;align-items:center;justify-content:center;}
+.action-btn:hover{background:#eef1ff;color:#4169e1;}
+.h-pagination{padding:11px 16px;border-top:1px solid #e4e7f0;display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:12px;color:#5a5f7a;}
+.pg-btn{border:1px solid #e4e7f0;background:#fff;border-radius:6px;padding:4px 9px;cursor:pointer;color:#5a5f7a;font-size:12px;}
+.pg-btn:hover{border-color:#4169e1;color:#4169e1;}
+
+/* CONVERSATION DETAIL */
+.cd-wrap{background:#fff;border:1px solid #e4e7f0;border-radius:10px;overflow:hidden;}
+.cd-header{padding:13px 16px;border-bottom:1px solid #e4e7f0;display:flex;align-items:center;gap:11px;}
+.back-btn{width:30px;height:30px;border-radius:7px;border:1px solid #e4e7f0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5a5f7a;font-size:15px;flex-shrink:0;}
+.back-btn:hover{background:#f0f2ff;color:#4169e1;}
+.cd-title{font-size:14px;font-weight:600;color:#1a1a2e;}
+.cd-sub{font-size:11px;color:#8a8fa8;}
+.cd-infobar{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #e4e7f0;}
+.cd-cell{padding:12px 16px;border-right:1px solid #e4e7f0;}
+.cd-cell:last-child{border-right:none;}
+.cd-cell-label{font-size:11px;font-weight:700;color:#8a8fa8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
+.cd-cell-val{font-size:13px;font-weight:500;color:#1a1a2e;}
+.mode-pill{font-size:12px;font-weight:500;padding:6px 13px;border-radius:20px;cursor:pointer;border:1px solid;display:flex;align-items:center;gap:6px;transition:all .15s;}
+.mode-pill.auto{background:#f0fdf4;border-color:#bbf7d0;color:#15803d;}
+.mode-pill.manual{background:#fffbeb;border-color:#fde68a;color:#d97706;}
+.mode-pill.escalado-pill{background:#fef2f2;border-color:#fecaca;color:#dc2626;}
+.mode-dd{position:absolute;right:0;top:calc(100% + 5px);background:#fff;border:1px solid #e4e7f0;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.12);min-width:200px;z-index:300;overflow:hidden;}
+.mode-dd-item{padding:10px 14px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;}
+.mode-dd-item:hover{background:#f9fafc;}
+.mode-dd-item.sel{background:#f0f4ff;color:#4169e1;font-weight:500;}
+
+/* WA MESSAGES */
+.wa-msgs{height:380px;overflow-y:auto;padding:14px 18px;background:#f5f0e8;}
+.wa-date-sep{text-align:center;margin:8px 0;}
+.wa-date-pill{background:rgba(255,255,255,0.75);color:#8a8fa8;font-size:10px;font-weight:500;padding:3px 12px;border-radius:12px;display:inline-block;}
+.wm{margin-bottom:8px;display:flex;flex-direction:column;}
+.wm.bot{align-items:flex-start;} .wm.user{align-items:flex-end;}
+.wm.sys{align-items:center;margin:9px 0;}
+.wm-inner{display:flex;align-items:flex-start;gap:8px;}
+.wm.user .wm-inner{flex-direction:row-reverse;}
+.w-av{width:30px;height:30px;border-radius:50%;background:#4169e1;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.w-av svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.8;}
+.wb{max-width:68%;padding:8px 12px 6px;border-radius:8px;font-size:13px;line-height:1.5;word-break:break-word;}
+.wm.bot .wb{background:#fff;border:0.5px solid #e8eaf0;border-radius:2px 12px 12px 12px;}
+.wm.user .wb{background:#dcf8c6;border:0.5px solid #b8f0c0;border-radius:12px 2px 12px 12px;}
+.wm.sys .wb{background:rgba(255,255,255,0.8);color:#5a5f7a;font-size:11px;text-align:center;border-radius:10px;padding:4px 14px;max-width:80%;border:0.5px solid #e8eaf0;}
+.wt{font-size:10px;color:#b0b5c8;margin-top:3px;display:flex;align-items:center;gap:3px;}
+.wm.user .wt{justify-content:flex-end;}
+.wticks{color:#4169e1;font-size:11px;}
+.wsender{font-size:10px;color:#4169e1;font-weight:700;margin-bottom:3px;}
+.wfile{display:flex;align-items:center;gap:9px;background:#f5f5f5;border:0.5px solid #e0e0e0;border-radius:8px;padding:8px 10px;margin-bottom:5px;}
+.wfile-icon{width:34px;height:34px;background:#e8f5e9;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.wfile-icon svg{width:16px;height:16px;stroke:#15803d;fill:none;stroke-width:1.5;}
+.wfile-name{font-size:12px;font-weight:500;color:#1a1a2e;}
+.wfile-size{font-size:10px;color:#8a8fa8;}
+.wfile-ver{margin-left:auto;font-size:11px;font-weight:600;color:#4169e1;}
+.wval{background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:8px;padding:8px 10px;margin-top:5px;}
+.wval-title{font-size:10px;font-weight:700;color:#15803d;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;}
+.wcheck{color:#15803d;margin-bottom:3px;display:flex;align-items:center;gap:6px;font-size:12px;}
+.wcheck svg{width:12px;height:12px;stroke:#15803d;fill:none;stroke-width:2.5;flex-shrink:0;}
+.wcheck.err{color:#dc2626;}
+.wcheck.err svg{stroke:#dc2626;}
+.esc-card{background:rgba(255,255,255,0.95);border:1px solid #fde68a;border-radius:10px;padding:10px 14px;margin:10px auto;max-width:80%;text-align:center;}
+.esc-title{font-weight:700;color:#d97706;font-size:12px;margin-bottom:3px;}
+.esc-sub{color:#78716c;font-size:11px;}
+.manual-tag{background:rgba(255,255,255,0.9);border:0.5px solid #c7d2fe;border-radius:8px;padding:5px 14px;margin:8px auto;max-width:80%;text-align:center;font-size:11px;color:#4338ca;}
+.wa-input-row{border-top:0.5px solid #e4e7f0;display:flex;flex-direction:column;background:#fff;}
+.wa-input-inner{padding:8px 12px;display:flex;align-items:center;gap:8px;}
+.wa-clip{width:30px;height:30px;background:#f0f2f5;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;}
+.wa-clip svg{width:14px;height:14px;stroke:#5a5f7a;fill:none;stroke-width:1.8;}
+.wa-input{flex:1;border:0.5px solid #e8eaf0;border-radius:22px;padding:9px 16px;font-size:13px;background:#f5f5f5;outline:none;}
+.wa-input:focus{background:#fff;border-color:#4169e1;}
+.wa-send{width:36px;height:36px;background:#4169e1;border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.wa-bot-status{text-align:center;padding:5px 12px 8px;font-size:10px;color:#8a8fa8;background:#fff;}
+
+/* EMAIL DETAIL */
+.gmail-thread{padding:14px 18px;overflow-y:auto;max-height:460px;}
+.gm-actions-bar{display:flex;gap:6px;padding:8px 18px;border-bottom:0.5px solid #f0f2f7;}
+.gm-act-btn{font-size:11px;color:#5a5f7a;background:#f5f5f5;border:0.5px solid #e4e7f0;border-radius:6px;padding:5px 10px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .12s;}
+.gm-act-btn:hover{background:#eef1ff;color:#4169e1;}
+.gm-infobar{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:0.5px solid #e4e7f0;margin-bottom:14px;}
+.gm-ic{padding:10px 14px;border-right:0.5px solid #f0f2f7;}
+.gm-ic:last-child{border-right:none;}
+.gm-ic-l{font-size:11px;font-weight:700;color:#b0b5c8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;}
+.gm-ic-v{font-size:12px;font-weight:500;color:#1a1a2e;}
+.gmc{border:0.5px solid #e4e7f0;border-radius:9px;margin-bottom:10px;overflow:hidden;}
+.gmc-hdr{padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;background:#fafbfc;transition:background .12s;}
+.gmc-hdr:hover{background:#f0f2f7;}
+.gmc-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.gmc-from{font-size:13px;font-weight:600;color:#202124;}
+.gmc-to{font-size:11px;color:#8a8fa8;}
+.gmc-date{font-size:11px;color:#8a8fa8;margin-left:auto;}
+.gmc-chevron{font-size:11px;color:#b0b5c8;margin-left:6px;transition:transform .15s;}
+.gmc-body{padding:14px 16px;font-size:13px;color:#202124;line-height:1.7;border-top:0.5px solid #f0f2f7;}
+.gmc-body.bot-b{border-top:2px solid #4169e1;}
+.gmc-btn-row{display:flex;gap:8px;padding:10px 14px;border-top:0.5px solid #f0f2f7;background:#fafbfc;}
+.gmc-btn{font-size:11px;font-weight:500;padding:6px 12px;border-radius:6px;border:0.5px solid #e4e7f0;background:#fff;color:#5a5f7a;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.gmc-btn:hover{background:#eef1ff;color:#4169e1;border-color:#4169e1;}
+.gmail-att{display:inline-flex;align-items:center;gap:6px;border:0.5px solid #e0e0e0;border-radius:7px;padding:7px 12px;margin-top:10px;font-size:12px;color:#202124;cursor:pointer;background:#fafbfc;}
+.gmail-att:hover{background:#f1f3f4;}
+.gmail-warn{background:#fef7e0;border:0.5px solid #f9ab00;border-radius:7px;padding:9px 12px;margin-top:8px;font-size:12px;color:#7d5700;}
+.gm-footer{padding:12px 18px;border-top:0.5px solid #e4e7f0;display:flex;align-items:center;gap:10px;background:#f9fafc;}
+.gm-footer-bot{display:flex;align-items:center;gap:8px;flex:1;font-size:12px;color:#8a8fa8;}
+.gm-footer-av{width:24px;height:24px;background:#4169e1;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.gm-footer-av svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:1.8;}
+.gm-footer-btn{background:#4169e1;color:#fff;border:none;border-radius:7px;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+
+/* DATA TABLE */
+.data-card{background:#fff;border:1px solid #e4e7f0;border-radius:10px;overflow:hidden;}
+.data-hdr{padding:13px 16px;border-bottom:1px solid #e4e7f0;display:flex;align-items:center;justify-content:space-between;}
+.data-hdr h2{font-size:13px;font-weight:600;}
+.search-inp{border:1px solid #e4e7f0;border-radius:7px;padding:6px 11px;font-size:12px;color:#1a1a2e;outline:none;width:200px;background:#fafbfc;}
+.search-inp:focus{border-color:#4169e1;background:#fff;}
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{font-size:10px;font-weight:700;color:#8a8fa8;text-transform:uppercase;letter-spacing:.05em;padding:8px 14px;border-bottom:1px solid #e4e7f0;text-align:left;background:#fafbfc;}
+.data-table td{padding:9px 14px;border-bottom:1px solid #f5f5f7;font-size:12.5px;color:#1a1a2e;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:#fafbfc;}
+.check-p{font-size:10px;padding:2px 6px;border-radius:10px;font-weight:500;margin-right:2px;}
+.check-p.ok{background:#f0fdf4;color:#15803d;} .check-p.err{background:#fef2f2;color:#dc2626;} .check-p.pend{background:#fffbeb;color:#d97706;}
+.nuevo-btn{background:#4169e1;color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer;}
+.op-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;}
+.op-dot{width:7px;height:7px;border-radius:50%;}
+.op-dot.activo{background:#22c55e;} .op-dot.ocupado{background:#f59e0b;}
+
+/* INSTRUCCIONES */
+.instr-layout{background:#fff;border:1px solid #e4e7f0;border-radius:10px;overflow:hidden;}
+.instr-tabs{display:flex;border-bottom:1px solid #e4e7f0;}
+.instr-tab{padding:11px 20px;font-size:13px;font-weight:500;cursor:pointer;color:#8a8fa8;border-bottom:2px solid transparent;transition:all .15s;}
+.instr-tab.active{color:#4169e1;border-bottom-color:#4169e1;}
+.instr-content{padding:20px;}
+.instr-s{margin-bottom:18px;}
+.instr-s-title{font-size:12.5px;font-weight:600;color:#1a1a2e;margin-bottom:6px;}
+.instr-ta{width:100%;border:1px solid #e4e7f0;border-radius:7px;padding:10px 12px;font-size:12.5px;color:#374151;line-height:1.6;resize:vertical;min-height:80px;outline:none;font-family:inherit;background:#fafbfc;}
+.instr-ta:focus{border-color:#4169e1;background:#fff;}
+.save-btn{background:#4169e1;color:#fff;border:none;border-radius:7px;padding:7px 15px;font-size:12.5px;font-weight:500;cursor:pointer;}
+
+/* CONFIG */
+.cfg-layout{display:grid;grid-template-columns:185px 1fr;background:#fff;border:1px solid #e4e7f0;border-radius:10px;overflow:hidden;min-height:460px;}
+.cfg-sidenav{border-right:1px solid #e4e7f0;padding:11px 6px;}
+.cfg-nav-item{padding:7px 11px;border-radius:6px;font-size:12.5px;color:#5a5f7a;cursor:pointer;margin-bottom:2px;transition:all .15s;}
+.cfg-nav-item:hover{background:#f0f2ff;color:#4169e1;}
+.cfg-nav-item.active{background:#eef1ff;color:#4169e1;font-weight:500;}
+.cfg-content{padding:20px;}
+.cfg-title{font-size:15px;font-weight:600;color:#1a1a2e;margin-bottom:3px;}
+.cfg-sub{font-size:11.5px;color:#8a8fa8;margin-bottom:16px;}
+.cfg-row{margin-bottom:13px;}
+.cfg-label{font-size:12px;font-weight:500;color:#374151;margin-bottom:5px;}
+.cfg-input{width:100%;border:1px solid #e4e7f0;border-radius:6px;padding:7px 11px;font-size:12.5px;color:#1a1a2e;outline:none;background:#fafbfc;font-family:inherit;}
+.cfg-input:focus{border-color:#4169e1;background:#fff;}
+.diamo-row{display:flex;align-items:center;gap:11px;padding:11px 13px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;margin-bottom:13px;}
+.test-btn{background:#fff;border:1px solid #e4e7f0;color:#4169e1;font-size:11.5px;font-weight:500;padding:5px 11px;border-radius:6px;cursor:pointer;margin-left:auto;}
+.log-t{width:100%;border-collapse:collapse;font-size:12px;}
+.log-t th{font-size:10px;color:#8a8fa8;text-transform:uppercase;letter-spacing:.05em;padding:5px 9px;text-align:left;background:#fafbfc;border-bottom:1px solid #e4e7f0;}
+.log-t td{padding:6px 9px;border-bottom:1px solid #f5f5f7;color:#374151;}
+.log-ok{color:#15803d;font-weight:600;} .log-err{color:#dc2626;font-weight:600;}
+.kw-tag{display:inline-flex;align-items:center;gap:4px;background:#fef2f2;color:#dc2626;font-size:11px;font-weight:600;padding:3px 8px;border-radius:10px;margin:2px;}
+
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a2e;color:#fff;font-size:13px;font-weight:500;padding:12px 18px;border-radius:9px;box-shadow:0 4px 20px rgba(0,0,0,0.2);z-index:9999;display:flex;align-items:center;gap:8px;transform:translateY(20px);opacity:0;transition:all 0.25s ease;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:3px solid #22c55e;}
+.toast.error{border-left:3px solid #ef4444;}
+.toast.info{border-left:3px solid #4169e1;}
+
+.cd-body{display:flex;flex:1;overflow:hidden;}
+.cd-chat-area{display:flex;flex-direction:column;flex:1;overflow:hidden;}
+.client-panel{width:0;overflow:hidden;transition:width 0.25s ease;border-left:0.5px solid #e4e7f0;background:#fafbfc;flex-shrink:0;opacity:0;transition:width 0.25s ease, opacity 0.2s ease;}.client-panel.open{width:220px;opacity:1;}
+.client-panel.open{width:220px;}
+.cp-inner{width:220px;padding:14px;}
+.cp-title{font-size:10px;font-weight:700;color:#8a8fa8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
+.cp-section{margin-bottom:14px;}
+.cp-section-title{font-size:11px;font-weight:700;color:#b0b5c8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.cp-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:0.5px solid #f0f2f7;}
+.cp-row:last-child{border-bottom:none;}
+.cp-label{font-size:12px;color:#8a8fa8;}
+.cp-val{font-size:12px;font-weight:600;color:#1a1a2e;}
+.cp-ok{color:#15803d;font-size:10px;font-weight:600;}
+.cp-warn{color:#d97706;font-size:10px;font-weight:600;}
+.cp-err{color:#dc2626;font-size:10px;font-weight:700;}
+.cp-ing-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:0.5px solid #f0f2f7;font-size:11px;}
+.cp-ing-row:last-child{border-bottom:none;}
+.cp-ing-id{color:#8a8fa8;font-size:10px;min-width:60px;}
+.cp-ing-name{flex:1;color:#1a1a2e;}
+.hist-toggle-btn{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;background:#eef1ff;color:#4169e1;cursor:pointer;border:none;white-space:nowrap;transition:all .15s;}
+.hist-toggle-btn:hover{background:#dde4ff;}
+.hist-toggle-btn.active{background:#4169e1;color:#fff;}
+.reg-alert-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;}
+.outbound-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-wrap">
+      <div class="logo-badge"><svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg></div>
+      <div><div class="logo-name">RAFElab</div><div class="logo-sub">Panel de Operaciones</div></div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Principal</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Dashboard</div>
+    <div class="nav-item" onclick="showPage('whatsapp',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1C4.1 1 1 4.1 1 8c0 1.2.3 2.4.9 3.4L1 15l3.7-.9C5.7 14.7 6.8 15 8 15c3.9 0 7-3.1 7-7S11.9 1 8 1z"/></svg>WhatsApp<span class="nav-badge nb-red">3</span></div>
+    <div class="nav-item" onclick="showPage('emails',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="10" rx="1"/><path d="M1 5l7 5 7-5"/></svg>Emails<span class="nav-badge nb-amber">2</span></div>
+    <div class="nav-item" onclick="showPage('ingresos',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14V5l6-3 6 3v9"/><rect x="6" y="9" width="4" height="5"/></svg>Ingresos</div>
+    <div class="nav-item" onclick="showPage('clientes',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Clientes</div>
+    <div class="nav-label">Configuración</div>
+    <div class="nav-item" onclick="showPage('operadores',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="2.5"/><path d="M1 13c0-2.8 2.2-5 5-5"/><circle cx="12" cy="8" r="2"/><path d="M9.5 13c0-1.9 1.1-3.5 2.5-3.5s2.5 1.6 2.5 3.5"/></svg>Operadores</div>
+    <div class="nav-item" onclick="showPage('instrucciones',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1h8a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V2a1 1 0 011-1z"/><path d="M5 5h6M5 7h6M5 9h4"/></svg>Instrucciones</div>
+    <div class="nav-item" onclick="showPage('configuracion',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M3.5 12.5l1.4-1.4M11.1 4.9l1.4-1.4"/></svg>Configuración</div>
+  </nav>
+  <div onclick="goToAlerts()" style="margin:8px 12px 6px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:9px;padding:11px 14px;cursor:pointer;transition:background .15s;" onmouseover="this.style.background='rgba(239,68,68,0.2)'" onmouseout="this.style.background='rgba(239,68,68,0.12)'">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#ef4444" stroke-width="1.8"><circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v.5"/></svg>
+      <span style="font-size:13px;font-weight:600;color:#ef4444;">4 alertas activas</span>
+    </div>
+    <div style="font-size:11px;color:rgba(239,68,68,0.7);padding-left:22px;">Requieren atención inmediata</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-av">AM</div>
+    <div style="flex:1;min-width:0;"><div class="user-name">Adriana M.</div><div class="user-role">Operadora</div></div>
+    <div class="online-dot"></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div><div class="topbar-title" id="topbar-title">Dashboard</div><div class="topbar-sub" id="topbar-date">RAFEbot · 15 Abr 2026</div></div>
+    <div class="topbar-right">
+      <div class="clock" id="clock">09:41:22</div>
+      <div class="diamo-badge"><div class="diamo-dot"></div>DIAMO online</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="metrics-grid">
+        <div class="mc"><div class="mc-top"><div class="mc-label">Estudios procesados hoy</div><div class="mc-icon blue"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#4169e1" stroke-width="1.8"><path d="M2 8l4 4 8-8"/></svg></div></div><div class="mc-val">192</div><div class="mc-sub green">↑ 14% vs ayer · 1.344 análisis</div></div>
+        <div class="mc"><div class="mc-top"><div class="mc-label">Estudios en proceso</div><div class="mc-icon amber"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#d97706" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg></div></div><div class="mc-val">47</div><div class="mc-sub amber">8 con alerta de vencimiento</div></div>
+        <div class="mc"><div class="mc-top"><div class="mc-label">Finalizados este mes</div><div class="mc-icon green"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#15803d" stroke-width="1.8"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M5 8l2 2 4-4"/></svg></div></div><div class="mc-val">3.840</div><div class="mc-sub muted">↑ 8% vs mes anterior</div></div>
+        <div class="mc"><div class="mc-top"><div class="mc-label">Tasa de automatización</div><div class="mc-icon purple"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#7c3aed" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg></div></div><div class="mc-val">87%</div><div class="mc-sub green">↑ 5% vs mes anterior</div></div>
+      </div>
+
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:32px;height:32px;background:#dcfce7;border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#15803d" stroke-width="1.8"><path d="M2 4l6 5 6-5"/><rect x="1" y="3" width="14" height="10" rx="1"/></svg></div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#15803d;">47 notificaciones outbound enviadas hoy</div>
+            <div style="font-size:11px;color:#86efac;">Resultados disponibles notificados automáticamente a clientes · 0 intervenciones manuales</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <span style="font-size:11px;font-weight:500;background:#dcfce7;color:#15803d;padding:4px 10px;border-radius:6px;cursor:pointer;" onclick="navToConvo(112)">Ver caso Ricolac →</span>
+        </div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div style="flex:1;">
+          <div class="ai-label">Análisis predictivo · RAFEbot IA</div>
+          <div class="ai-text">
+            <strong>Cobros próximos en riesgo:</strong> 4 clientes tienen facturas vencidas o por vencer en los próximos 7 días por un total de <strong>$2.847.300</strong>. Frigorífico Norte SA ($847k) y Milkaut SA ($1.2M) concentran el 72% del monto. Se recomienda enviar recordatorio hoy antes del cierre administrativo.<br>
+            <span style="font-size:12px;color:#8a8fa8;margin-top:4px;display:block;">También: Frigorífico Norte SA no registró ingresos hoy (históricamente envía los martes) · Manfrey Coop. tiene archivo con errores sin corregir desde hace 3 horas</span>
+          </div>
+          <div class="ai-actions">
+            <span class="ai-btn" onclick="showPage('clientes',document.querySelector('[onclick*=clientes]'))">→ Ver clientes con deuda</span>
+            <span class="ai-btn" onclick="showPage('whatsapp',document.querySelector('[onclick*=whatsapp]'))">→ Ver conversaciones activas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div>
+          <div class="tiers-card">
+            <div class="section-title">Priorización por riesgo <a onclick="showPage('ingresos',document.querySelector('[onclick*=ingresos]'))">Ver ingresos →</a></div>
+            <div class="tier-slabel"><span class="tier-dot" style="background:#ef4444;"></span>Tier 1 — Alta urgencia</div>
+            <div class="tier-row"><span class="tier-dot" style="background:#ef4444;"></span><div><div style="font-size:13px;font-weight:500;">Milkaut SA</div><div style="font-size:11px;color:#8a8fa8;">Microbiológico · vence hoy 17:00 · factura pendiente $1.2M</div></div><span class="tier-tag tt-red">Crítico</span><span class="tier-action" onclick="navToEmail(204)">Atender →</span></div>
+            <div class="tier-row"><span class="tier-dot" style="background:#ef4444;"></span><div><div style="font-size:13px;font-weight:500;">Frigorífico Norte SA</div><div style="font-size:11px;color:#8a8fa8;">Sin ingreso hoy · escalado activo · factura $847k</div></div><span class="tier-tag tt-red">Escalado</span><span class="tier-action" onclick="navToConvo(116)">Atender →</span></div>
+            <div class="tier-row"><span class="tier-dot" style="background:#ef4444;"></span><div><div style="font-size:13px;font-weight:500;">Lácteos San Martín</div><div style="font-size:11px;color:#8a8fa8;">Lote #1204 · coliformes fuera de parámetro · requiere notificación urgente</div></div><span class="tier-tag tt-red">Fuera de parámetro</span><span class="tier-action" onclick="navToConvo(117,'Hola, te contactamos desde RAFElab con una novedad importante sobre el análisis del lote #1204. Detectamos un resultado fuera de parámetro en el recuento de coliformes. Te recomendamos retener el lote hasta recibir el informe completo que te estamos enviando ahora. Ante cualquier consulta, estamos acá.')">Notificar →</span></div>
+            <div class="tier-slabel"><span class="tier-dot" style="background:#f59e0b;"></span>Tier 2 — Media prioridad</div>
+            <div class="tier-row"><span class="tier-dot" style="background:#f59e0b;"></span><div><div style="font-size:13px;font-weight:500;">Sancor Cooperativa</div><div style="font-size:11px;color:#8a8fa8;">Efluente industrial · tiempo estimado vence mañana</div></div><span class="tier-tag tt-amber">Por vencer</span><span class="tier-action" onclick="navToConvo(114)">Ver →</span></div>
+            <div class="tier-row"><span class="tier-dot" style="background:#f59e0b;"></span><div><div style="font-size:13px;font-weight:500;">Manfrey Coop.</div><div style="font-size:11px;color:#8a8fa8;">Archivo con errores sin corregir · 3 hs sin respuesta</div></div><span class="tier-tag tt-amber">Revisión</span><span class="tier-action" onclick="navToConvo(110,'Hola! Pasaron unas horas y todavía no recibimos el archivo corregido. ¿Pudiste revisar mi último mensaje? En cuanto nos lo enviés, procesamos el ingreso enseguida.')">Recordar →</span></div>
+            <div class="tier-slabel"><span class="tier-dot" style="background:#4169e1;"></span>Tier 3 — Baja prioridad</div>
+            <div class="tier-row"><span class="tier-dot" style="background:#4169e1;"></span><div><div style="font-size:13px;font-weight:500;">Distribuidora El Molino</div><div style="font-size:11px;color:#8a8fa8;">Alta completada hoy · CLI-2025-0312</div></div><span class="tier-tag tt-blue">Nuevo cliente</span><span class="tier-action" onclick="navToConvo(115)">Ver →</span></div>
+            <div class="tier-row"><span class="tier-dot" style="background:#4169e1;"></span><div><div style="font-size:13px;font-weight:500;">Sancor Coop.</div><div style="font-size:11px;color:#8a8fa8;">Agua de proceso · ingreso confirmado · todo ok</div></div><span class="tier-tag tt-blue">Normal</span><span class="tier-action" onclick="navToConvo(114)">Ver →</span></div>
+          </div>
+          <div class="table-card">
+            <div class="tc-hdr"><h3>Actividad reciente</h3><a style="font-size:11px;color:#4169e1;cursor:pointer;" onclick="showPage('whatsapp',document.querySelector('[onclick*=whatsapp]'))">Ver todas →</a></div>
+            <table><thead><tr><th>Cliente</th><th>Canal</th><th>Motivo</th><th>Estado</th><th>Hora</th></tr></thead>
+            <tbody>
+              <tr onclick="navToConvo(117)"><td><div class="avc"><div class="av amber">LS</div>Lácteos San Martín</div></td><td><span class="cb wp">WhatsApp</span></td><td>Ingreso muestras</td><td><span class="sb bot">● Bot activo</span></td><td>14:32</td></tr>
+              <tr onclick="navToConvo(116)"><td><div class="avc"><div class="av blue">FN</div>Frigorífico Norte SA</div></td><td><span class="cb wp">WhatsApp</span></td><td>Estado análisis</td><td><span class="sb escalado">⚑ Escalado</span></td><td>13:15</td></tr>
+              <tr onclick="navToConvo(115)"><td><div class="avc"><div class="av green">DM</div>Distribuidora El Molino</div></td><td><span class="cb wp">WhatsApp</span></td><td>Alta cliente</td><td><span class="sb completado">✓ Completado</span></td><td>12:48</td></tr>
+              <tr onclick="navToEmail(202)"><td><div class="avc"><div class="av red">MC</div>Manfrey Coop.</div></td><td><span class="cb email">Email</span></td><td>Ingreso muestras</td><td><span class="sb intervencion">⚠ Requiere corrección</span></td><td>11:50</td></tr>
+              <tr onclick="navToConvo(113)"><td><div class="avc"><div class="av blue">CR</div>Cremigal SRL</div></td><td><span class="cb wp">WhatsApp</span></td><td>Ingreso muestras</td><td><span class="sb manual-op">✎ Manual — Adriana M.</span></td><td>09:15</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <div>
+          <div class="alerts-card">
+            <div class="section-title">Alertas activas</div>
+            <div class="alert-item red" style="cursor:pointer;" onclick="navToEmail(201)"><div class="alert-title">Email con palabra clave detectada <span style="float:right;font-size:10px;color:#dc2626;">Ver &rarr;</span></div><div class="alert-desc">Manfrey Coop. &middot; asunto contiene "URGENTE" &middot; 11:50</div></div>
+            <div class="alert-item red" style="cursor:pointer;" onclick="showPage('clientes',document.querySelector('[onclick*=clientes]'))"><div class="alert-title">Cobros en riesgo &mdash; $2.847.300 <span style="float:right;font-size:10px;color:#dc2626;">Ver &rarr;</span></div><div class="alert-desc">4 clientes &middot; vencen en los pr&oacute;ximos 7 d&iacute;as</div></div>
+            <div class="alert-item red" style="cursor:pointer;" onclick="navToConvo(116)"><div class="alert-title">Conversaci&oacute;n escalada <span style="float:right;font-size:10px;color:#dc2626;">Atender &rarr;</span></div><div class="alert-desc">Frigor&iacute;fico Norte SA &middot; negociaci&oacute;n precios &middot; 13:15</div></div>
+            <div class="alert-item amber" style="cursor:pointer;" onclick="showPage('ingresos',document.querySelector('[onclick*=ingresos]'))"><div class="alert-title">An&aacute;lisis vence hoy 17:00 <span style="float:right;font-size:10px;color:#d97706;">Ver &rarr;</span></div><div class="alert-desc">Milkaut SA &middot; microbiol&oacute;gico &middot; ING-2025-0846</div></div>
+            <div class="alert-item amber" style="cursor:pointer;" onclick="navToEmail(202)"><div class="alert-title">Archivo con errores sin corregir <span style="float:right;font-size:10px;color:#d97706;">Ver &rarr;</span></div><div class="alert-desc">Manfrey Coop. &middot; 3 hs esperando correcci&oacute;n</div></div>
+            <div class="alert-item amber" style="cursor:pointer;" onclick="navToConvo(112)"><div class="alert-title">Ricolac SA sin respuesta &mdash; 72 hs <span style="float:right;font-size:10px;color:#d97706;">Ver &rarr;</span></div><div class="alert-desc">Bot envi&oacute; resultado &middot; sin confirmaci&oacute;n del cliente</div></div>
+            <div class="alert-item red" style="cursor:pointer;" onclick="navToConvo(116)"><div class="alert-title">Vencimiento regulatorio detectado <span style="float:right;font-size:10px;color:#dc2626;">Contactar →</span></div><div class="alert-desc">Frigorífico Norte SA · no registró ingreso hoy (martes) · frecuencia: martes y viernes</div></div>
+            <div class="alert-item blue" style="cursor:pointer;" onclick="showPage('ingresos',document.querySelector('[onclick*=ingresos]'))"><div class="alert-title">8 ingresos pendientes de validaci&oacute;n <span style="float:right;font-size:10px;color:#4169e1;">Ver &rarr;</span></div><div class="alert-desc">Requieren revisi&oacute;n antes del env&iacute;o a DIAMO</div></div>
+            <div class="alert-item green" style="cursor:pointer;" onclick="showPage('configuracion',document.querySelector('[onclick*=configuracion]'))"><div class="alert-title">DIAMO sincronizado <span style="float:right;font-size:10px;color:#15803d;">Ver &rarr;</span></div><div class="alert-desc">&Uacute;ltimo env&iacute;o exitoso hace 4 min &middot; 24 registros</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHATSAPP -->
+    <div class="page" id="page-whatsapp">
+      <div id="wa-list-view">
+        <div class="page-title">WhatsApp</div><div class="page-sub">Historial de conversaciones</div>
+        <div class="hist-outer">
+          <div class="hist-toolbar">
+            <span style="font-size:13px;font-weight:600;color:#1a1a2e;">Historial de chats</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="col-btn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="3" height="14"/><rect x="7" y="1" width="3" height="14"/><rect x="13" y="1" width="3" height="14"/></svg> Columnas</button>
+              <input class="h-search" type="text" placeholder="Buscar por cliente o sesión..." oninput="filterWaTable(this.value)">
+            </div>
+          </div>
+          <table class="h-table">
+            <thead><tr><th>ID</th><th>Fecha creación</th><th>Última actualización</th><th>Cliente</th><th>Sesión WA</th><th>Mensajes</th><th>Modo</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="wa-tbody"></tbody>
+          </table>
+          <div class="h-pagination"><span>Filas por página: <strong>10</strong></span><span id="wa-pg">Página 1 de 1</span><button class="pg-btn" onclick="showToast('Ya estás en la primera página','info')">‹</button><button class="pg-btn" onclick="showToast('No hay más páginas en esta vista de demo','info')">›</button></div>
+        </div>
+      </div>
+      <div id="wa-detail-view" style="display:none;"></div>
+    </div>
+
+    <!-- EMAILS -->
+    <div class="page" id="page-emails">
+      <div id="email-list-view">
+        <div class="page-title">Emails</div><div class="page-sub">Seguimiento de muestras por email</div>
+        <div class="hist-outer">
+          <div class="hist-toolbar">
+            <span style="font-size:13px;font-weight:600;color:#1a1a2e;">Historial de emails</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="col-btn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="3" height="14"/><rect x="7" y="1" width="3" height="14"/><rect x="13" y="1" width="3" height="14"/></svg> Columnas</button>
+              <input class="h-search" type="text" placeholder="Buscar por cliente o asunto..." oninput="filterEmailTable(this.value)">
+            </div>
+          </div>
+          <table class="h-table">
+            <thead><tr><th>ID</th><th>Fecha recepción</th><th>Última actualización</th><th>Cliente</th><th>Asunto</th><th>Adjuntos</th><th>Mensajes</th><th>Modo</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="email-tbody"></tbody>
+          </table>
+          <div class="h-pagination"><span>Filas por página: <strong>10</strong></span><span>Página 1 de 1</span><button class="pg-btn" onclick="showToast('Ya estás en la primera página','info')">‹</button><button class="pg-btn" onclick="showToast('No hay más páginas en esta vista de demo','info')">›</button></div>
+        </div>
+      </div>
+      <div id="email-detail-view" style="display:none;"></div>
+    </div>
+
+    <!-- INGRESOS -->
+    <div class="page" id="page-ingresos">
+      <div class="page-title">Ingresos</div><div class="page-sub">Muestras recibidas y estado de validación — 192 ingresos promedio diario</div>
+      <div class="data-card">
+        <div class="data-hdr"><h2>Ingresos del día</h2><input type="text" class="search-inp" placeholder="Buscar cliente o número..." oninput="filterTable(this, 'ingresos-tbody')"></div>
+        <table class="data-table"><thead><tr><th>N° Ingreso</th><th>Cliente</th><th>Tipo de análisis</th><th>Canal</th><th>Validaciones</th><th>Estado</th></tr></thead>
+        <tbody id="ingresos-tbody">
+          <tr><td style="color:#4169e1;font-weight:500;">ING-2025-0847</td><td>Lácteos San Martín</td><td>Microbiológico</td><td><span class="cb wp">WhatsApp</span></td><td><span class="check-p ok">Formato ✓</span><span class="check-p ok">Datos ✓</span><span class="check-p ok">DIAMO ✓</span></td><td><span class="sb bot">● En proceso</span></td></tr>
+          <tr><td style="color:#4169e1;font-weight:500;">ING-2025-0846</td><td>Milkaut SA</td><td>Leche cruda</td><td><span class="cb email">Email</span></td><td><span class="check-p ok">Formato ✓</span><span class="check-p ok">Datos ✓</span><span class="check-p ok">DIAMO ✓</span></td><td><span class="sb escalado">⚠ Vence hoy 17:00</span></td></tr>
+          <tr><td style="color:#4169e1;font-weight:500;">ING-2025-0845</td><td>Manfrey Coop.</td><td>Fisicoquímico</td><td><span class="cb email">Email</span></td><td><span class="check-p ok">Formato ✓</span><span class="check-p err">Datos ✗</span><span class="check-p pend">DIAMO ⏳</span></td><td><span class="sb intervencion">⚠ Incompleto</span></td></tr>
+          <tr><td style="color:#4169e1;font-weight:500;">ING-2025-0844</td><td>Sancor Coop.</td><td>Agua de proceso</td><td><span class="cb wp">WhatsApp</span></td><td><span class="check-p ok">Formato ✓</span><span class="check-p ok">Datos ✓</span><span class="check-p ok">DIAMO ✓</span></td><td><span class="sb completado">✓ Validado</span></td></tr>
+          <tr><td style="color:#4169e1;font-weight:500;">ING-2025-0843</td><td>Frigorífico Norte SA</td><td>Efluentes zona B</td><td><span class="cb wp">WhatsApp</span></td><td><span class="check-p ok">Formato ✓</span><span class="check-p ok">Datos ✓</span><span class="check-p ok">DIAMO ✓</span></td><td><span class="sb completado">✓ Finalizado</span></td></tr>
+          <tr><td style="color:#4169e1;font-weight:500;">ING-2025-0842</td><td>Cremigal SRL</td><td>Fisicoquímico</td><td><span class="cb wp">WhatsApp</span></td><td><span class="check-p ok">Formato ✓</span><span class="check-p ok">Datos ✓</span><span class="check-p ok">DIAMO ✓</span></td><td><span class="sb completado">✓ Finalizado</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="page" id="page-clientes">
+      <div class="page-title">Clientes</div><div class="page-sub">Clientes registrados en DIAMO</div>
+      <div class="data-card">
+        <div class="data-hdr"><h2>Base de clientes</h2><input type="text" class="search-inp" placeholder="Buscar por razón social o CUIT..." oninput="filterTable(this, 'clientes-tbody')"></div>
+        <table class="data-table"><thead><tr><th>Razón social</th><th>CUIT</th><th>Localidad</th><th>Alta</th><th>Facturación pendiente</th><th>Estado</th></tr></thead>
+        <tbody id="clientes-tbody">
+          <tr style="background:#fffbeb;"><td style="font-weight:500;">Distribuidora El Molino SRL</td><td style="color:#5a5f7a;">30-71234567-9</td><td>Rafaela, SF</td><td style="color:#d97706;font-size:12px;font-weight:500;">Hoy · CLI-2025-0312</td><td style="color:#8a8fa8;">—</td><td><span class="sb bot">● Activo</span></td></tr>
+          <tr><td style="font-weight:500;">Lácteos San Martín SA</td><td style="color:#5a5f7a;">30-58941230-4</td><td>San Martín, BA</td><td style="color:#8a8fa8;font-size:12px;">12/03/2024</td><td style="color:#8a8fa8;">—</td><td><span class="sb bot">● Activo</span></td></tr>
+          <tr style="background:#fef2f2;"><td style="font-weight:500;">Frigorífico Norte SA</td><td style="color:#5a5f7a;">30-62381940-7</td><td>Reconquista, SF</td><td style="color:#8a8fa8;font-size:12px;">05/07/2023</td><td style="color:#dc2626;font-weight:600;">$847.320 · vence 18/04</td><td><span class="sb bot">● Activo</span></td></tr>
+          <tr style="background:#fef2f2;"><td style="font-weight:500;">Milkaut SA</td><td style="color:#5a5f7a;">30-51293847-1</td><td>Franck, SF</td><td style="color:#8a8fa8;font-size:12px;">18/01/2022</td><td style="color:#dc2626;font-weight:600;">$1.204.500 · vence hoy</td><td><span class="sb bot">● Activo</span></td></tr>
+          <tr><td style="font-weight:500;">Manfrey Cooperativa</td><td style="color:#5a5f7a;">33-65471829-9</td><td>Morteros, CBA</td><td style="color:#8a8fa8;font-size:12px;">22/09/2022</td><td style="color:#8a8fa8;">—</td><td><span class="sb bot">● Activo</span></td></tr>
+          <tr><td style="font-weight:500;">Sancor Cooperativa</td><td style="color:#5a5f7a;">30-65471839-1</td><td>Sunchales, SF</td><td style="color:#8a8fa8;font-size:12px;">03/03/2021</td><td style="color:#d97706;font-weight:500;">$420.000 · vence 22/04</td><td><span class="sb bot">● Activo</span></td></tr>
+          <tr><td style="font-weight:500;">Cremigal SRL</td><td style="color:#5a5f7a;">30-41298347-5</td><td>Santa Fe, SF</td><td style="color:#8a8fa8;font-size:12px;">15/06/2023</td><td style="color:#8a8fa8;">—</td><td><span class="sb bot">● Activo</span></td></tr>
+          <tr><td style="font-weight:500;">Ricolac SA</td><td style="color:#5a5f7a;">30-58294712-3</td><td>Rafaela, SF</td><td style="color:#8a8fa8;font-size:12px;">08/11/2023</td><td style="color:#d97706;font-weight:500;">$375.480 · vence 20/04</td><td><span class="sb bot">● Activo</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- OPERADORES -->
+    <div class="page" id="page-operadores">
+      <div class="page-title">Operadores</div><div class="page-sub">Usuarios internos del sistema</div>
+      <div class="data-card">
+        <div class="data-hdr"><h2>Catálogo de operadores</h2><div style="display:flex;gap:8px;"><input type="text" class="search-inp" placeholder="Buscar operador..." oninput="filterTable(this, 'op-tbody')"><button class="nuevo-btn" onclick="showToast('Función disponible en la versión productiva','info')">+ Nuevo operador</button></div></div>
+        <table class="data-table"><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Casos asignados</th><th>Acciones</th></tr></thead>
+        <tbody id="op-tbody">
+          <tr><td><div class="avc"><div class="av blue">AM</div><span style="font-weight:500;">Adriana M.</span></div></td><td style="color:#5a5f7a;">adriana.m@rafelab.com.ar</td><td>Operadora senior</td><td><span class="op-status"><span class="op-dot activo"></span>Activa</span></td><td style="color:#4169e1;font-weight:500;">3</td><td><span style="font-size:11px;color:#4169e1;cursor:pointer;">Editar</span></td></tr>
+          <tr><td><div class="avc"><div class="av amber">GR</div><span style="font-weight:500;">Guillermo R.</span></div></td><td style="color:#5a5f7a;">guillermo.r@rafelab.com.ar</td><td>Supervisor</td><td><span class="op-status"><span class="op-dot activo"></span>Activo</span></td><td style="color:#8a8fa8;">0</td><td><span style="font-size:11px;color:#4169e1;cursor:pointer;">Editar</span></td></tr>
+          <tr><td><div class="avc"><div class="av green">LP</div><span style="font-weight:500;">Lucía P.</span></div></td><td style="color:#5a5f7a;">lucia.p@rafelab.com.ar</td><td>Operadora</td><td><span class="op-status"><span class="op-dot ocupado"></span>Ocupada</span></td><td style="color:#4169e1;font-weight:500;">1</td><td><span style="font-size:11px;color:#4169e1;cursor:pointer;">Editar</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- INSTRUCCIONES -->
+    <div class="page" id="page-instrucciones">
+      <div class="page-title">Instrucciones del agente</div><div class="page-sub">Configurá el comportamiento del bot para cada canal</div>
+      <div class="instr-layout">
+        <div class="instr-tabs"><div class="instr-tab active" onclick="switchInstr(0,this)">Agente WhatsApp</div><div class="instr-tab" onclick="switchInstr(1,this)">Agente Email</div></div>
+        <div class="instr-content">
+          <div id="instr-0">
+            <div class="instr-s"><div class="instr-s-title">Rol que cumplís</div><textarea class="instr-ta">Sos el agente IA de RAFElab, laboratorio de análisis de alimentos, aguas y efluentes ubicado en Rafaela, Santa Fe.</textarea></div>
+            <div class="instr-s"><div class="instr-s-title">Forma de expresarte</div><textarea class="instr-ta" style="min-height:110px;">- Usá "vos", nunca "tú"\n- "Estoy acá", nunca "Estoy aquí"\n- "Ok" o "dale", nunca "vale"\n- Presentate diciendo de qué empresa sos\n- Nunca usar "che"\n- Para ofrecer: "Te puedo ofrecer", "Tenemos a disposición"\n- No repetir nombre del cliente, solo en el saludo inicial</textarea></div>
+            <div class="instr-s"><div class="instr-s-title">Reglas de escalado</div><textarea class="instr-ta" style="min-height:110px;">ESCALAR: cliente pide hablar con persona, enojo reiterado, problema con pedido ya realizado, negociación precios, mismo problema +2 veces, fuera del alcance, problemas con link de pago.\nNO ESCALAR: dudas sobre análisis o precios, problemas técnicos menores, preguntas de info general.</textarea></div>
+            <div class="instr-s"><div class="instr-s-title">Qué NO hacer nunca</div><textarea class="instr-ta">- No cotizar ni dar presupuestos\n- No confirmar resultados sin validación en DIAMO\n- No omitir ningún análisis solicitado\n- No avanzar con ingreso si falta info crítica</textarea></div>
+            <button class="save-btn" onclick="showToast('Cambios guardados correctamente')">Guardar cambios</button>
+          </div>
+          <div id="instr-1" style="display:none;">
+            <div class="instr-s"><div class="instr-s-title">Rol que cumplís</div><textarea class="instr-ta">Sos el agente IA de RAFElab para el canal email. Procesás solicitudes de análisis, validás archivos adjuntos y confirmás la recepción con número de seguimiento.</textarea></div>
+            <div class="instr-s"><div class="instr-s-title">Alta de estudios — validación</div><textarea class="instr-ta" style="min-height:100px;">1. Verificar formato (Excel o PDF)\n2. Validar: código de cliente, tipo de análisis, cantidad de muestras, fecha\n3. Si faltan datos: indicar exactamente qué falta y en qué fila\n4. Si ok: confirmar con ING-XXXX y tiempo estimado\n5. Registrar en DIAMO una vez validado</textarea></div>
+            <button class="save-btn" onclick="showToast('Cambios guardados correctamente')">Guardar cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIGURACIÓN -->
+    <div class="page" id="page-configuracion">
+      <div class="page-title">Configuración</div><div class="page-sub">Parámetros del sistema RAFEbot</div>
+      <div class="cfg-layout">
+        <div class="cfg-sidenav">
+          <div class="cfg-nav-item active" onclick="switchCfg(0,this)">Integración DIAMO</div>
+          <div class="cfg-nav-item" onclick="switchCfg(1,this)">Reglas de validación</div>
+          <div class="cfg-nav-item" onclick="switchCfg(2,this)">Parámetros</div>
+          <div class="cfg-nav-item" onclick="switchCfg(3,this)">Palabras clave alerta</div>
+          <div class="cfg-nav-item" onclick="switchCfg(4,this)">Notificaciones</div>
+        </div>
+        <div class="cfg-content">
+          <div id="cfg-0"><div class="cfg-title">Integración DIAMO</div><div class="cfg-sub">Estado de la conexión con el sistema core</div><div class="diamo-row"><div class="diamo-dot"></div><div><div style="font-size:13px;font-weight:500;color:#15803d;">DIAMO online</div><div style="font-size:11px;color:#86efac;">Último ping hace 2 min</div></div><button class="test-btn" onclick="this.textContent='Testeando...';setTimeout(()=>{this.textContent='Testear conexión';showToast('Conexión con DIAMO exitosa · 42ms','success');},1200);">Testear conexión</button></div><div class="cfg-row"><div class="cfg-label">URL del endpoint</div><input type="text" class="cfg-input" value="https://api.diamo.rafelab.com.ar/v1"></div><div class="cfg-row"><div class="cfg-label">API Key</div><input type="password" class="cfg-input" value="sk-rafelab-prod-••••••••"></div><div style="margin-top:14px;font-size:12.5px;font-weight:600;color:#1a1a2e;margin-bottom:7px;">Log de envíos recientes</div><table class="log-t"><thead><tr><th>Timestamp</th><th>Acción</th><th>Registros</th><th>Estado</th></tr></thead><tbody><tr><td>15/04 14:38</td><td>Sync ingresos</td><td>24</td><td class="log-ok">OK</td></tr><tr><td>15/04 14:10</td><td>Alta cliente</td><td>1</td><td class="log-ok">OK</td></tr><tr><td>15/04 11:30</td><td>Sync ingresos</td><td>18</td><td class="log-err">Error — timeout</td></tr><tr><td>15/04 11:31</td><td>Reintento</td><td>18</td><td class="log-ok">OK</td></tr></tbody></table></div>
+          <div id="cfg-1" style="display:none;"><div class="cfg-title">Reglas de validación</div><div class="cfg-sub">Qué se valida antes de enviar a DIAMO</div><div class="cfg-row"><div class="cfg-label">Formatos aceptados</div><input type="text" class="cfg-input" value="Excel (.xlsx, .xls), PDF, CSV"></div><div class="cfg-row"><div class="cfg-label">Campos obligatorios</div><textarea class="cfg-input" style="height:65px;resize:vertical;">Código de cliente, tipo de análisis, cantidad de muestras, fecha de envío</textarea></div><div class="cfg-row"><div class="cfg-label">Tamaño máximo</div><input type="text" class="cfg-input" value="10 MB"></div><button class="save-btn" style="margin-top:6px;" onclick="showToast('Configuración guardada')">Guardar</button></div>
+          <div id="cfg-2" style="display:none;"><div class="cfg-title">Parámetros del sistema</div><div class="cfg-sub">Tiempos y reglas operativas</div><div class="cfg-row"><div class="cfg-label">Tiempo estimado — microbiológico</div><input type="text" class="cfg-input" value="48 horas hábiles"></div><div class="cfg-row"><div class="cfg-label">Tiempo estimado — fisicoquímico</div><input type="text" class="cfg-input" value="24 horas hábiles"></div><div class="cfg-row"><div class="cfg-label">Tiempo estimado — leche cruda</div><input type="text" class="cfg-input" value="6 horas hábiles"></div><div class="cfg-row"><div class="cfg-label">Reintentos antes de escalar</div><input type="text" class="cfg-input" value="2"></div><button class="save-btn" style="margin-top:6px;" onclick="showToast('Configuración guardada')">Guardar</button></div>
+          <div id="cfg-3" style="display:none;"><div class="cfg-title">Palabras clave de alerta</div><div class="cfg-sub">Si el asunto de un email contiene estas palabras, se levanta una alerta silenciosa en el dashboard</div><div style="margin-bottom:14px;"><div style="font-size:12px;font-weight:500;color:#374151;margin-bottom:7px;">Palabras activas:</div><div><span class="kw-tag">URGENTE</span><span class="kw-tag">CRÍTICO</span><span class="kw-tag">RECLAMO</span><span class="kw-tag">VENCIMIENTO</span><span class="kw-tag">ERROR</span><span class="kw-tag">PROBLEMA</span><span class="kw-tag">DEMORA</span></div></div><div class="cfg-row"><div class="cfg-label">Agregar nueva palabra clave</div><div style="display:flex;gap:8px;"><input type="text" class="cfg-input" placeholder="Ej: CANCELAR" style="flex:1;"><button class="nuevo-btn" style="white-space:nowrap;" onclick="const inp=this.previousElementSibling;if(inp&&inp.value.trim()){showToast('Palabra clave '+inp.value.toUpperCase()+' agregada');inp.value='';}else{showToast('Escribí una palabra clave primero','error');}">+ Agregar</button></div></div><div class="cfg-row"><div class="cfg-label">Nivel de alerta al detectar</div><input type="text" class="cfg-input" value="Roja — notificación inmediata a operadores"></div><button class="save-btn" style="margin-top:6px;" onclick="showToast('Configuración guardada')">Guardar</button></div>
+          <div id="cfg-4" style="display:none;"><div class="cfg-title">Notificaciones</div><div class="cfg-sub">Cuándo y a quién alertar</div><div class="cfg-row"><div class="cfg-label">Email urgente detectado</div><input type="text" class="cfg-input" value="Todos los operadores activos"></div><div class="cfg-row"><div class="cfg-label">Conversación escalada</div><input type="text" class="cfg-input" value="Adriana M. · Guillermo R."></div><div class="cfg-row"><div class="cfg-label">Archivo inválido sin corregir +2hs</div><input type="text" class="cfg-input" value="Adriana M."></div><div class="cfg-row"><div class="cfg-label">DIAMO no responde</div><input type="text" class="cfg-input" value="Guillermo R. (supervisor)"></div><div class="cfg-row"><div class="cfg-label">Cobro próximo a vencer</div><input type="text" class="cfg-input" value="Guillermo R. · Adriana M."></div><button class="save-btn" style="margin-top:6px;" onclick="showToast('Configuración guardada')">Guardar</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+const pageNames={dashboard:'Dashboard',whatsapp:'WhatsApp',emails:'Emails',ingresos:'Ingresos',clientes:'Clientes',operadores:'Operadores',instrucciones:'Instrucciones del agente',configuracion:'Configuración'};
+
+function showPage(id,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(navEl)navEl.classList.add('active');
+  document.getElementById('topbar-title').textContent=pageNames[id]||id;
+}
+
+function goToAlerts(){
+  const navEl=document.querySelector('.nav-item[onclick*="dashboard"]');
+  showPage('dashboard',navEl);
+  setTimeout(function(){
+    var el=document.querySelector('.alerts-card');
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  },150);
+}
+
+function updateClock(){
+  var n=new Date();
+  document.getElementById('clock').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
+  var months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var dateEl=document.getElementById('topbar-date');
+  if(dateEl)dateEl.textContent='RAFEbot \u00b7 '+n.getDate()+' '+months[n.getMonth()]+' '+n.getFullYear();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// ===== WHATSAPP DATA =====
+var waData=[
+  {id:117,created:'15/04/26 06:26 p.m.',updated:'15/04/26 14:32',client:'L\u00e1cteos San Mart\u00edn',session:'5493401847032',msgs:18,operator:null,status:'bot',statusLabel:'Bot activo',color:'#e8a020',initials:'LS',avCls:'amber',origin:'WhatsApp',
+   messages:[
+    {t:'bot',text:'\u00a1Buen d\u00eda! Bienvenido a RAFElab. En qu\u00e9 te puedo ayudar hoy?',time:'14:20'},
+    {t:'user',text:'Hola, necesito ingresar muestras para an\u00e1lisis microbiol\u00f3gico.',time:'14:21'},
+    {t:'bot',text:'Dale, con gusto. Pod\u00e9s enviarme el archivo con las muestras (Excel o PDF).',time:'14:21'},
+    {t:'user',file:{name:'muestras_lote1204.xlsx',size:'48 KB'},time:'14:28'},
+    {t:'bot',text:'Recibi el archivo. Lo estoy validando...',time:'14:28'},
+    {t:'bot',text:'\u00a1Todo ok! Ingreso confirmado.',time:'14:29',validation:[{ok:true,label:'Formato Excel v\u00e1lido'},{ok:true,label:'C\u00f3digo de cliente encontrado'},{ok:true,label:'12 muestras identificadas'},{ok:true,label:'Enviado a DIAMO \u2713'}]},
+    {t:'bot',text:'Tu n\u00famero de seguimiento es ING-2025-0847. Tiempo estimado: 48 hs h\u00e1biles.',time:'14:32'},
+  ]},
+  {id:116,created:'13/04/26 01:04 p.m.',updated:'15/04/26 13:15',client:'Frigor\u00edfico Norte SA',session:'5493402381940',msgs:12,operator:'Adriana M.',status:'escalado',statusLabel:'Escalado',color:'#4169e1',initials:'FN',avCls:'blue',origin:'WhatsApp',
+   messages:[
+    {t:'user',text:'Buenas, quer\u00eda consultar por los resultados del martes 8/4.',time:'12:58'},
+    {t:'bot',text:'\u00a1Buen d\u00eda! Con gusto te busco esa informaci\u00f3n...',time:'12:58'},
+    {t:'bot',text:'Ac\u00e1 ten\u00e9s el estado de tus an\u00e1lisis del martes 8/4:\n\u2022 Agua de proceso \u2192 \u2713 Disponible\n\u2022 Efluente zona B \u2192 \u23f3 En proceso (ETA: hoy 18hs)\n\u2022 Carne vacuna lote #447 \u2192 \u2713 Disponible\n\nLos informes fueron enviados a compras@frigonortesa.com.ar',time:'13:01'},
+    {t:'user',text:'Gracias. Tambi\u00e9n necesito la factura del mes pasado.',time:'13:04'},
+    {t:'bot',text:'Factura de marzo 2026:\nN\u00b0 0001-00004821 \u00b7 31/03/2026 \u00b7 $847.320,00 \u00b7 Emitida\n\nTe la reenv\u00edo al email registrado.',time:'13:05'},
+    {t:'user',text:'Necesito negociar el precio por volumen para el contrato anual.',time:'13:08'},
+    {t:'bot',text:'Eso est\u00e1 fuera de lo que puedo resolver. Te derivo con alguien del equipo.',time:'13:10'},
+    {t:'escalado',operador:'Adriana M.',motivo:'Negociaci\u00f3n de precios \u2014 contrato anual',time:'13:15'},
+  ]},
+  {id:115,created:'15/04/26 12:30 p.m.',updated:'15/04/26 13:12',client:'Distribuidora El Molino',session:'5493471234567',msgs:12,operator:'Adriana M.',status:'completado',statusLabel:'Completado',color:'#15803d',initials:'DM',avCls:'green',origin:'WhatsApp',
+   messages:[
+    {t:'user',text:'Hola, necesitamos un presupuesto para an\u00e1lisis de agua para nuestra planta nueva.',time:'12:28'},
+    {t:'bot',text:'\u00a1Buen d\u00eda! Veo que todav\u00eda no est\u00e1n registrados. Para darte una respuesta m\u00e1s precisa necesito: CUIT, raz\u00f3n social y nombre del contacto principal.',time:'12:29'},
+    {t:'user',text:'CUIT: 30-71234567-9\nRaz\u00f3n social: Distribuidora El Molino SRL\nContacto: Mart\u00edn Rodr\u00edguez',time:'12:31'},
+    {t:'bot',text:'Perfecto, Mart\u00edn. Alta procesada:\n\u2022 Raz\u00f3n social: Distribuidora El Molino SRL\n\u2022 CUIT: 30-71234567-9\n\u2022 C\u00f3digo: CLI-2025-0312\n\nTe derivo con alguien del equipo para el presupuesto.',time:'12:32'},
+    {t:'escalado',operador:'Adriana M.',motivo:'Solicitud de presupuesto \u2014 an\u00e1lisis de agua',time:'12:48'},
+    {t:'manual-tag',text:'Adriana M. tom\u00f3 el control de la conversaci\u00f3n',time:'12:48'},
+    {t:'bot',text:'Adriana M. \u2014 Hola Mart\u00edn, \u00bfes agua de proceso, de red o efluente?',time:'12:49'},
+    {t:'user',text:'Agua de proceso y efluente. Planta de l\u00e1cteos.',time:'12:52'},
+    {t:'bot',text:'Adriana M. \u2014 \u00bfFrecuencia mensual? \u00bfCu\u00e1ntas muestras aprox?',time:'12:53'},
+    {t:'user',text:'Mensual. 8 muestras de agua y 4 de efluente.',time:'12:58'},
+    {t:'bot',text:'Adriana M. \u2014 Presupuesto:\n\nAgua de proceso (8): Fisicoqu\u00edmico $184.000 + Microbiol\u00f3gico $96.000\nEfluentes (4): $142.000\n\nTotal mensual: $422.000 + IVA. V\u00e1lido hasta 30/04.',time:'13:05'},
+    {t:'user',text:'Muy bien, nos parece razonable. C\u00f3mo seguimos?',time:'13:10'},
+    {t:'bot',text:'Adriana M. \u2014 Te mando el presupuesto formal por email. Una vez confirmado coordinamos el primer retiro. \u00a1Bienvenidos a RAFElab!',time:'13:12'},
+  ]},
+  {id:114,created:'15/04/26 09:00 a.m.',updated:'15/04/26 09:15',client:'Sancor Cooperativa',session:'5493465471829',msgs:5,operator:null,status:'completado',statusLabel:'Completado',color:'#7c3aed',initials:'SC',avCls:'purple',origin:'WhatsApp',
+   messages:[
+    {t:'user',text:'Buen d\u00eda, \u00bfya est\u00e1n los resultados del an\u00e1lisis de agua del lunes?',time:'09:00'},
+    {t:'bot',text:'\u00a1Buen d\u00eda! S\u00ed, est\u00e1n disponibles:\n\u2022 ING-2025-0831 \u00b7 Agua de proceso \u00b7 \u2713 Finalizado\n\nEl informe fue enviado a calidad@sancor.com.ar.',time:'09:02'},
+    {t:'user',text:'Perfecto, gracias!',time:'09:15'},
+    {t:'bot',text:'Dale, con gusto! Estamos ac\u00e1 para lo que necesites.',time:'09:15'},
+  ]},
+  {id:113,created:'14/04/26 11:00 a.m.',updated:'14/04/26 11:15',client:'Cremigal SRL',session:'5493416120977',msgs:9,operator:null,status:'completado',statusLabel:'Completado',color:'#4169e1',initials:'CR',avCls:'blue',origin:'WhatsApp',
+   messages:[
+    {t:'user',text:'Hola! Mando las muestras del mes.',time:'11:00'},
+    {t:'user',file:{name:'muestras_abril_2026.xlsx',size:'62 KB'},time:'11:01'},
+    {t:'bot',text:'Recib\u00ed el archivo. Validando...',time:'11:01'},
+    {t:'bot',text:'Hay un problema.',time:'11:02',validation:[{ok:true,label:'Formato Excel v\u00e1lido'},{ok:true,label:'C\u00f3digo de cliente encontrado'},{ok:false,label:'Faltan c\u00f3digos de an\u00e1lisis en filas 7 y 8'}]},
+    {t:'user',file:{name:'muestras_abril_2026_v2.xlsx',size:'63 KB'},time:'11:10'},
+    {t:'bot',text:'Ahora est\u00e1 todo ok. Ingreso confirmado: ING-2025-0848. Tiempo estimado: 24 hs h\u00e1biles.',time:'11:11',validation:[{ok:true,label:'Todos los campos completos'},{ok:true,label:'14 muestras identificadas'},{ok:true,label:'Enviado a DIAMO \u2713'}]},
+    {t:'bot',text:'\u00bfNecesit\u00e1s algo m\u00e1s?',time:'11:12'},
+    {t:'user',text:'No, con eso est\u00e1 perfecto. Gracias!',time:'11:14'},
+    {t:'bot',text:'Dale, con gusto! Estamos ac\u00e1.',time:'11:15'},
+  ]},
+  {id:112,created:'14/04/26 08:00 a.m.',updated:'14/04/26 08:05',client:'Ricolac SA',session:'5493413944964',msgs:3,operator:null,status:'sinresp',statusLabel:'Sin respuesta',color:'#dc2626',initials:'RI',avCls:'red',origin:'WhatsApp',
+   messages:[
+    {t:'system',text:'Notificaci\u00f3n outbound autom\u00e1tica enviada \u00b7 Lun 12:00'},
+    {t:'bot',text:'\u00a1Buen d\u00eda! Te contactamos desde RAFElab para avisarte que el an\u00e1lisis ING-2025-0821 ya est\u00e1 listo. El informe fue enviado a tu email registrado.',time:'Lun 12:00'},
+    {t:'system',text:'Sin respuesta del cliente \u00b7 72 hs \u00b7 alerta generada para operador'},
+  ]},
+  {id:111,created:'13/04/26 10:30 a.m.',updated:'13/04/26 11:45',client:'Milkaut SA',session:'5493451293847',msgs:14,operator:'Luc\u00eda P.',status:'completado',statusLabel:'Completado',color:'#e8a020',initials:'MI',avCls:'amber',origin:'WhatsApp',
+   messages:[
+    {t:'user',text:'Tengo un problema con el portal, no puedo acceder.',time:'10:30'},
+    {t:'bot',text:'Ese tipo de problema con accesos no lo puedo resolver desde ac\u00e1. Te derivo con alguien del equipo.',time:'10:36'},
+    {t:'escalado',operador:'Luc\u00eda P.',motivo:'Problema de acceso al portal de resultados',time:'10:40'},
+    {t:'manual-tag',text:'Luc\u00eda P. tom\u00f3 el control de la conversaci\u00f3n',time:'10:40'},
+    {t:'bot',text:'Luc\u00eda P. \u2014 Hola, voy a revisar tu usuario. \u00bfTu CUIT es 30-51293847-1?',time:'10:41'},
+    {t:'user',text:'S\u00ed, exacto.',time:'10:45'},
+    {t:'bot',text:'Luc\u00eda P. \u2014 Listo, reset\u00e9 el acceso. En 5 minutos pod\u00e9s ingresar.',time:'10:50'},
+    {t:'user',text:'Perfecto, ya pude entrar. Muchas gracias!',time:'11:45'},
+  ]},
+  {id:110,created:'12/04/26 15:00 p.m.',updated:'12/04/26 15:10',client:'Manfrey Coop.',session:'5493433658741',msgs:4,operator:null,status:'bot',statusLabel:'Bot activo',color:'#dc2626',initials:'MC',avCls:'red',origin:'WhatsApp',
+   messages:[
+    {t:'user',text:'Hola, cu\u00e1nto tarda el an\u00e1lisis fisicoqu\u00edmico?',time:'15:00'},
+    {t:'bot',text:'El tiempo estimado para an\u00e1lisis fisicoqu\u00edmico es de 24 horas h\u00e1biles.',time:'15:01'},
+    {t:'user',text:'Y si necesito resultado urgente?',time:'15:05'},
+    {t:'escalado',operador:'Adriana M.',motivo:'Consulta plazo urgente \u2014 an\u00e1lisis fisicoqu\u00edmico',time:'15:10'},
+  ]},
+];
+
+var emailData=[
+  {id:201,created:'15/04/26 10:14 a.m.',updated:'15/04/26 10:15',client:'L\u00e1cteos San Mart\u00edn',subject:'Solicitud de an\u00e1lisis \u2014 Lote #1204',hasAtt:true,msgs:2,operator:null,status:'completado',statusLabel:'Procesado',color:'#e8a020',initials:'LS',urgent:false,from:'contacto@lacteossanmartin.com.ar',
+   thread:[
+    {from:'L\u00e1cteos San Mart\u00edn',email:'contacto@lacteossanmartin.com.ar',date:'15 de abril de 2026, 10:14',isBot:false,body:'Estimados,\n\nAdjunto planilla con 12 muestras de leche cruda del lote #1204 para an\u00e1lisis microbiol\u00f3gico.\n\nSaludos,\nFlorencia M\u00e9ndez',att:{name:'muestras_lote1204.xlsx',size:'48 KB'}},
+    {from:'RAFEbot \u00b7 RAFElab',email:'bot@rafelab.com.ar',date:'15 de abril de 2026, 10:15',isBot:true,body:'Hola Florencia,\n\nRecibimos el archivo. Validaci\u00f3n completada:\n\n\u2713 Formato Excel v\u00e1lido\n\u2713 12 muestras identificadas\n\u2713 Registrado en DIAMO\n\nN\u00famero de seguimiento: ING-2025-0846\nTiempo estimado: 48 horas h\u00e1biles\n\nRAFEbot \u2014 RAFElab'},
+  ]},
+  {id:202,created:'15/04/26 11:50 a.m.',updated:'15/04/26 11:51',client:'Manfrey Cooperativa',subject:'URGENTE \u2014 Pedido an\u00e1lisis fisicoqu\u00edmico Abril',hasAtt:true,msgs:2,operator:null,status:'intervencion',statusLabel:'Requiere correcci\u00f3n',color:'#dc2626',initials:'MC',urgent:true,from:'laboratorio@manfrey.com.ar',
+   thread:[
+    {from:'Manfrey Cooperativa',email:'laboratorio@manfrey.com.ar',date:'15 de abril de 2026, 11:50',isBot:false,body:'Estimados,\n\nLes enviamos el archivo con las muestras de abril. Es URGENTE ya que tenemos auditor\u00eda el jueves.\n\nDpto. de Calidad Manfrey',att:{name:'muestras_fisicoquimico_abr.xlsx',size:'55 KB'}},
+    {from:'RAFEbot \u00b7 RAFElab',email:'bot@rafelab.com.ar',date:'15 de abril de 2026, 11:51',isBot:true,body:'Hola,\n\nRevis\u00e9 el archivo y hay algunas inconsistencias:',warning:'\u26a0 Falta el c\u00f3digo de an\u00e1lisis en las filas 3 y 5\n\u26a0 El tipo de an\u00e1lisis no est\u00e1 especificado en las filas 3, 5 y 9\n\nPor favor reenv\u00eda el archivo corregido.\n\nRAFEbot \u2014 RAFElab'},
+  ]},
+  {id:203,created:'14/04/26 16:30 p.m.',updated:'14/04/26 16:31',client:'Sancor Cooperativa',subject:'Consulta resultados an\u00e1lisis agua \u2014 13/4',hasAtt:false,msgs:2,operator:null,status:'completado',statusLabel:'Procesado',color:'#7c3aed',initials:'SC',urgent:false,from:'calidad@sancor.com.ar',
+   thread:[
+    {from:'Sancor Cooperativa',email:'calidad@sancor.com.ar',date:'14 de abril de 2026, 16:30',isBot:false,body:'Estimados,\n\nNecesito saber si est\u00e1n disponibles los resultados del an\u00e1lisis de agua del lunes 13/4.'},
+    {from:'RAFEbot \u00b7 RAFElab',email:'bot@rafelab.com.ar',date:'14 de abril de 2026, 16:31',isBot:true,body:'Hola,\n\nS\u00ed, est\u00e1n disponibles:\n\u2022 ING-2025-0831 \u00b7 Agua de proceso \u00b7 \u2713 Finalizado\n\nEl informe fue enviado a calidad@sancor.com.ar.\n\nRAFEbot \u2014 RAFElab'},
+  ]},
+  {id:204,created:'14/04/26 09:00 a.m.',updated:'14/04/26 09:45',client:'Milkaut SA',subject:'Solicitud urgente an\u00e1lisis leche cruda \u2014 Lote #0981',hasAtt:true,msgs:3,operator:'Adriana M.',status:'completado',statusLabel:'Procesado',color:'#e8a020',initials:'MI',urgent:false,from:'calidad@milkaut.com.ar',
+   thread:[
+    {from:'Milkaut SA',email:'calidad@milkaut.com.ar',date:'14 de abril de 2026, 09:00',isBot:false,body:'Estimados,\n\nAdjunto planilla con 8 muestras del lote #0981. Necesitamos resultado antes del viernes.\n\nCarolina Ruiz \u2014 Calidad',att:{name:'leche_lote0981.xlsx',size:'38 KB'}},
+    {from:'RAFEbot \u00b7 RAFElab',email:'bot@rafelab.com.ar',date:'14 de abril de 2026, 09:02',isBot:true,body:'Hola Carolina,\n\nRecibimos el archivo. Todo validado:\n\u2713 Formato v\u00e1lido \u00b7 \u2713 8 muestras \u00b7 \u2713 Registrado en DIAMO\n\nN\u00famero de seguimiento: ING-2025-0841\nTiempo estimado: 6 horas h\u00e1biles\n\nRAFEbot \u2014 RAFElab'},
+    {from:'Adriana M. \u2014 RAFElab',email:'adriana.m@rafelab.com.ar',date:'14 de abril de 2026, 09:45',isBot:true,body:'Hola Carolina, soy Adriana del equipo. Vi que necesit\u00e1s el resultado antes del viernes. Ya habl\u00e9 con el laboratorio y te lo vamos a tener confirmado el jueves a las 16hs.'},
+  ]},
+  {id:205,created:'13/04/26 14:20 p.m.',updated:'13/04/26 14:22',client:'Cremigal SRL',subject:'Pedido an\u00e1lisis mensuales \u2014 Abril 2026',hasAtt:true,msgs:2,operator:null,status:'completado',statusLabel:'Procesado',color:'#4169e1',initials:'CR',urgent:false,from:'laboratorio@cremigal.com.ar',
+   thread:[
+    {from:'Cremigal SRL',email:'laboratorio@cremigal.com.ar',date:'13 de abril de 2026, 14:20',isBot:false,body:'Estimados,\n\nAdjunto planilla con an\u00e1lisis mensuales de abril. 9 muestras fisicoqu\u00edmicas y 3 microbiol\u00f3gicas.\n\nPedro N\u00fa\u00f1ez',att:{name:'cremigal_abril_analisis.xlsx',size:'51 KB'}},
+    {from:'RAFEbot \u00b7 RAFElab',email:'bot@rafelab.com.ar',date:'13 de abril de 2026, 14:22',isBot:true,body:'Hola Pedro,\n\nTodo validado:\n\u2713 12 muestras (9 FQ + 3 MB)\n\u2713 Registrado en DIAMO\n\nN\u00fameros: ING-2025-0835 (FQ) \u00b7 ING-2025-0836 (MB)\n\nRAFEbot \u2014 RAFElab'},
+  ]},
+  {id:206,created:'12/04/26 11:00 a.m.',updated:'12/04/26 11:05',client:'Ricolac SA',subject:'RECLAMO \u2014 Demora en entrega de resultados',hasAtt:false,msgs:2,operator:'Guillermo R.',status:'completado',statusLabel:'Resuelto',color:'#dc2626',initials:'RI',urgent:true,from:'compras@ricolac.com.ar',
+   thread:[
+    {from:'Ricolac SA',email:'compras@ricolac.com.ar',date:'12 de abril de 2026, 11:00',isBot:false,body:'Estimados,\n\nA 5 d\u00edas de haber enviado las muestras todav\u00eda no recibimos los resultados. Esto nos est\u00e1 generando un problema serio.\n\nGerardo Maldonado'},
+    {from:'Guillermo R. \u2014 RAFElab',email:'guillermo.r@rafelab.com.ar',date:'12 de abril de 2026, 11:05',isBot:true,body:'Hola Gerardo, soy Guillermo, supervisor de operaciones. Lamento la demora. El an\u00e1lisis ING-2025-0810 va a estar disponible hoy antes de las 18hs.\n\nGullermo R. \u2014 Supervisor RAFElab'},
+  ]},
+];
+
+// ===== CLIENT HISTORY =====
+var clientHistory={
+  117:{stats:[{label:'Ingresos este mes',val:'18'},{label:'An\u00e1lisis totales',val:'126'},{label:'\u00daltimo ingreso',val:'Hoy 14:28'},{label:'Facturaci\u00f3n pendiente',val:'\u2014',cls:''}],analyses:[{id:'ING-0847',name:'Microbiol\u00f3gico',cls:'b-proc'},{id:'ING-0831',name:'Leche cruda',cls:'b-ok'},{id:'ING-0812',name:'Agua proceso',cls:'b-ok'}],freq:'Frecuencia habitual: semanal',lastAlert:null},
+  116:{stats:[{label:'Ingresos este mes',val:'14'},{label:'An\u00e1lisis totales',val:'98'},{label:'\u00daltimo ingreso',val:'Lun 8/4'},{label:'Facturaci\u00f3n pendiente',val:'$847.320',cls:'cp-err'}],analyses:[{id:'ING-0843',name:'Efluentes zona B',cls:'b-pend'},{id:'ING-0831',name:'Agua proceso',cls:'b-ok'},{id:'ING-0818',name:'Carne vacuna #447',cls:'b-ok'}],freq:'Frecuencia habitual: martes y viernes',lastAlert:'\u26a0 Sin ingreso hoy (martes)'},
+  115:{stats:[{label:'Ingresos este mes',val:'0'},{label:'An\u00e1lisis totales',val:'0'},{label:'Alta',val:'Hoy'},{label:'Facturaci\u00f3n pendiente',val:'\u2014',cls:''}],analyses:[],freq:'Cliente nuevo \u2014 sin historial',lastAlert:null},
+  114:{stats:[{label:'Ingresos este mes',val:'4'},{label:'An\u00e1lisis totales',val:'48'},{label:'\u00daltimo ingreso',val:'Lun 13/4'},{label:'Facturaci\u00f3n pendiente',val:'$420.000',cls:'cp-warn'}],analyses:[{id:'ING-0831',name:'Agua proceso',cls:'b-ok'},{id:'ING-0814',name:'Agua proceso',cls:'b-ok'},{id:'ING-0798',name:'Efluente',cls:'b-ok'}],freq:'Frecuencia habitual: semanal',lastAlert:null},
+  113:{stats:[{label:'Ingresos este mes',val:'9'},{label:'An\u00e1lisis totales',val:'62'},{label:'\u00daltimo ingreso',val:'Hoy 11:11'},{label:'Facturaci\u00f3n pendiente',val:'\u2014',cls:''}],analyses:[{id:'ING-0848',name:'Fisicoqu\u00edmico',cls:'b-proc'},{id:'ING-0835',name:'Fisicoqu\u00edmico',cls:'b-ok'},{id:'ING-0821',name:'Microbiol\u00f3gico',cls:'b-ok'}],freq:'Frecuencia habitual: mensual',lastAlert:null},
+  112:{stats:[{label:'Ingresos este mes',val:'2'},{label:'An\u00e1lisis totales',val:'31'},{label:'\u00daltimo ingreso',val:'Lun 8/4'},{label:'Facturaci\u00f3n pendiente',val:'$375.480',cls:'cp-warn'}],analyses:[{id:'ING-0821',name:'Microbiol\u00f3gico',cls:'b-ok'},{id:'ING-0802',name:'Fisicoqu\u00edmico',cls:'b-ok'}],freq:'Frecuencia habitual: quincenal',lastAlert:'\u26a0 Sin respuesta hace 72hs'},
+  111:{stats:[{label:'Ingresos este mes',val:'8'},{label:'An\u00e1lisis totales',val:'210'},{label:'\u00daltimo ingreso',val:'Jue 10/4'},{label:'Facturaci\u00f3n pendiente',val:'$1.204.500',cls:'cp-err'}],analyses:[{id:'ING-0846',name:'Leche cruda #0981',cls:'b-proc'},{id:'ING-0839',name:'Microbiol\u00f3gico',cls:'b-ok'},{id:'ING-0827',name:'Leche cruda',cls:'b-ok'}],freq:'Frecuencia habitual: 2x semana',lastAlert:null},
+  110:{stats:[{label:'Ingresos este mes',val:'6'},{label:'An\u00e1lisis totales',val:'74'},{label:'\u00daltimo ingreso',val:'Vie 11/4'},{label:'Facturaci\u00f3n pendiente',val:'\u2014',cls:''}],analyses:[{id:'ING-0842',name:'Fisicoqu\u00edmico',cls:'b-ok'},{id:'ING-0829',name:'Fisicoqu\u00edmico',cls:'b-ok'}],freq:'Frecuencia habitual: mensual',lastAlert:null},
+};
+
+// ===== PRELOADS =====
+var waPreloads={
+  116:'Hola, soy Adriana del equipo de RAFElab. Vi que qued\u00f3 pendiente la consulta sobre precios por volumen. Quedamos a disposici\u00f3n para coordinar una reuni\u00f3n.',
+  112:'Hola! Te contactamos nuevamente desde RAFElab. Quer\u00edamos confirmar que recibiste el informe del an\u00e1lisis ING-2025-0821. Ante cualquier duda, estamos ac\u00e1.',
+  117:'Hola, te contactamos desde RAFElab con una novedad importante sobre el an\u00e1lisis del lote #1204. Detectamos un resultado fuera de par\u00e1metro en el recuento de coliformes. Te recomendamos retener el lote hasta recibir el informe completo.',
+  110:'Hola! Pasaron unas horas y todav\u00eda no recibimos el archivo corregido. Pudiste revisar mi \u00faltimo mensaje? En cuanto nos lo envi\u00e9s, procesamos el ingreso enseguida.',
+  114:'Hola, Sancor! Hacemos seguimiento del an\u00e1lisis de agua de proceso. Recibieron los resultados correctamente?',
+  115:'Hola Mart\u00edn, seguimos en contacto. Tuviste oportunidad de revisar el presupuesto que te enviamos? Cualquier consulta, estamos ac\u00e1.',
+};
+var emailPreloads={
+  201:'Estimada Florencia, hacemos seguimiento del ingreso ING-2025-0846. Recibieron el informe correctamente? Quedamos a disposici\u00f3n.',
+  202:'Estimados, les escribimos para recordarles que estamos aguardando el archivo corregido (faltan c\u00f3digos en filas 3 y 5). Cualquier consulta, estamos ac\u00e1.',
+  203:'Estimados, confirmamos que los resultados del an\u00e1lisis de agua del lunes 13/4 ya est\u00e1n disponibles.',
+  204:'Estimada Carolina, el an\u00e1lisis del lote #0981 vence hoy a las 17:00. Quer\u00edamos confirmar que est\u00e1n al tanto y que el lote est\u00e1 retenido preventivamente.',
+  205:'Estimado Pedro, confirmamos la recepci\u00f3n y procesamiento de los an\u00e1lisis mensuales de abril.',
+  206:'Estimado Gerardo, queremos disculparnos nuevamente por la demora. Hay algo m\u00e1s en lo que podamos ayudarlos?',
+};
+
+// ===== BUILD CLIENT PANEL =====
+function buildClientPanel(convoId){
+  var h=clientHistory[convoId];
+  if(!h)return '<div class="cp-inner"><div class="cp-title">Sin historial disponible</div></div>';
+  var statusLabel={'b-ok':'\u2713 Listo','b-pend':'\u23f3 En proceso','b-proc':'\u25cf Procesando'};
+  var statusCls={'b-ok':'cp-ok','b-pend':'cp-warn','b-proc':'cp-ok'};
+  var statsHtml=h.stats.map(function(s){return '<div class="cp-row"><span class="cp-label">'+s.label+'</span><span class="cp-val '+(s.cls||'')+'">'+s.val+'</span></div>';}).join('');
+  var analysesHtml=h.analyses.length?h.analyses.map(function(a){return '<div class="cp-ing-row"><span class="cp-ing-id">'+a.id+'</span><span class="cp-ing-name">'+a.name+'</span><span class="'+(statusCls[a.cls]||'cp-ok')+'" style="font-size:10px;font-weight:600;white-space:nowrap;">'+(statusLabel[a.cls]||'\u2713')+'</span></div>';}).join(''):'<div style="font-size:11px;color:#b0b5c8;padding:6px 0;">Sin ingresos previos</div>';
+  var alertHtml=h.lastAlert?'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:6px 8px;font-size:10px;font-weight:600;color:#dc2626;margin-bottom:10px;">'+h.lastAlert+'</div>':'';
+  return '<div class="cp-inner"><div class="cp-title">Historial del cliente</div>'+alertHtml+'<div class="cp-section"><div class="cp-section-title">Resumen</div>'+statsHtml+'</div><div class="cp-section"><div class="cp-section-title">\u00daltimos an\u00e1lisis</div>'+analysesHtml+'</div><div class="cp-section"><div class="cp-section-title">Frecuencia</div><div style="font-size:11px;color:#5a5f7a;">'+h.freq+'</div></div></div>';
+}
+
+function toggleClientPanel(idx){
+  var panel=document.getElementById('client-side-panel');
+  var btn=document.getElementById('hist-toggle-btn');
+  if(!panel)return;
+  if(panel.classList.contains('open')){
+    panel.classList.remove('open');
+    if(btn){btn.textContent='Ver historial \u203a';btn.classList.remove('active');}
+  }else{
+    panel.classList.add('open');
+    if(btn){btn.textContent='\u2039 Historial';btn.classList.add('active');}
+  }
+}
+
+// ===== RENDER WA TABLE =====
+function filterWaTable(query){
+  var q=query.toLowerCase().trim();
+  var rows=document.querySelectorAll('#wa-tbody tr');
+  var visible=0;
+  rows.forEach(function(row){
+    var show=!q||row.textContent.toLowerCase().includes(q);
+    row.style.display=show?'':'none';
+    if(show)visible++;
+  });
+  var pg=document.getElementById('wa-pg');
+  if(pg)pg.textContent=q?(visible+' resultado'+(visible!==1?'s':'')):'P\u00e1gina 1 de 1';
+}
+function filterEmailTable(query){
+  var q=query.toLowerCase().trim();
+  document.querySelectorAll('#email-tbody tr').forEach(function(row){
+    row.style.display=(!q||row.textContent.toLowerCase().includes(q))?'':'none';
+  });
+}
+function filterTable(inp,tbodyId){
+  var q=inp.value.toLowerCase().trim();
+  document.querySelectorAll('#'+tbodyId+' tr').forEach(function(row){
+    row.style.display=(!q||row.textContent.toLowerCase().includes(q))?'':'none';
+  });
+}
+
+function renderWaTable(){
+  var statusMap={
+    bot:'<span class="sb bot">\u25cf Bot activo</span>',
+    escalado:'<span class="sb escalado">\u2691 Escalado</span>',
+    completado:'<span class="sb completado">\u2713 Completado</span>',
+    sinresp:'<span class="sb sinresp">\u26a0 Sin respuesta</span>',
+  };
+  document.getElementById('wa-tbody').innerHTML=waData.map(function(c,idx){
+    var modeLabel=c.operator?'<span class="mode-b manual" style="white-space:nowrap;">\u270e Manual \u2014 '+c.operator+'</span>':'<span class="mode-b auto">Autom\u00e1tica</span>';
+    return '<tr><td style="color:#8a8fa8;">'+c.id+'</td><td style="color:#5a5f7a;font-size:12px;">'+c.created+'</td><td style="color:#5a5f7a;font-size:12px;">'+c.updated+'</td><td><div class="avc"><div class="av '+c.avCls+'" style="background:'+c.color+'20;color:'+c.color+';">'+c.initials+'</div><span style="font-weight:500;">'+c.client+'</span></div></td><td style="color:#5a5f7a;font-size:12px;">'+c.session+'</td><td style="text-align:center;">'+c.msgs+'</td><td>'+modeLabel+'</td><td>'+(statusMap[c.status]||'')+'</td><td><button class="action-btn" onclick="openWaDetail('+idx+')" title="Ver conversaci\u00f3n"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h12v9H9l-3 3v-3H2V2z"/></svg></button></td></tr>';
+  }).join('');
+  document.getElementById('wa-pg').textContent='P\u00e1gina 1 de 1';
+}
+
+// ===== OPEN WA DETAIL =====
+function openWaDetail(idx){
+  var c=waData[idx];
+  if(!c)return;
+
+  // Reset client panel
+  var existingPanel=document.getElementById('client-side-panel');
+  if(existingPanel){existingPanel.classList.remove('open');}
+  var existingBtn=document.getElementById('hist-toggle-btn');
+  if(existingBtn){existingBtn.textContent='Ver historial \u203a';existingBtn.classList.remove('active');}
+
+  document.getElementById('wa-list-view').style.display='none';
+  var dv=document.getElementById('wa-detail-view');
+  dv.style.display='block';
+
+  var modeLabels={auto:'\u25cf Respuesta autom\u00e1tica',manual:'\u270e Respuesta manual',escalado:'\u2691 Escalado \u2014 Adriana M.',completado:'\u2713 Completado',sinresp:'\u26a0 Sin respuesta',bot:'\u25cf Bot activo'};
+  var modeClasses={auto:'auto',manual:'manual',escalado:'escalado-pill',completado:'',sinresp:'escalado-pill',bot:'auto'};
+  var modeLabel=c.operator?('\u270e Manual \u2014 '+c.operator):(modeLabels[c.mode]||modeLabels[c.status]||'\u25cf Bot activo');
+  var modeClass=c.operator?'manual':(modeClasses[c.mode]||modeClasses[c.status]||'auto');
+
+  var regAlert=clientHistory[c.id]&&clientHistory[c.id].lastAlert;
+  var regAlertHtml=regAlert?'<span class="reg-alert-badge">'+regAlert+'</span>':'';
+  var panelHtml=buildClientPanel(c.id);
+
+  var msgsHtml='<div class="wa-date-sep"><span class="wa-date-pill">Hoy</span></div>';
+  c.messages.forEach(function(m){
+    if(m.t==='escalado'){
+      msgsHtml+='<div class="esc-card"><div class="esc-title">\u2691 Conversaci\u00f3n escalada</div><div class="esc-sub">Operador: <strong>'+m.operador+'</strong> \u00b7 '+m.motivo+'</div><div style="font-size:10px;color:#a8a29e;margin-top:2px;">'+m.time+'</div></div>';
+    }else if(m.t==='system'){
+      msgsHtml+='<div class="wm sys"><div class="wb">'+m.text+'</div></div>';
+    }else if(m.t==='manual-tag'){
+      msgsHtml+='<div class="manual-tag">\u270e '+m.text+'</div>';
+    }else{
+      var isUser=m.t==='user';
+      var avHtml=isUser?'':'<div class="w-av"><svg viewBox="0 0 16 16"><rect x="2" y="5" width="12" height="8" rx="2"/><path d="M5 5V3a3 3 0 016 0v2"/><circle cx="5.5" cy="9" r="1" fill="#fff" stroke="none"/><circle cx="10.5" cy="9" r="1" fill="#fff" stroke="none"/></svg></div>';
+      var inner='';
+      if(m.file)inner+='<div class="wfile"><div class="wfile-icon"><svg viewBox="0 0 16 16" fill="none" stroke="#15803d" stroke-width="1.5"><path d="M3 2h7l3 3v9H3V2z"/><path d="M10 2v3h3"/></svg></div><div><div class="wfile-name">'+m.file.name+'</div><div class="wfile-size">'+m.file.size+'</div></div><div class="wfile-ver">Ver</div></div>';
+      if(m.text)inner+='<div>'+m.text.replace(/\n/g,'<br>')+'</div>';
+      if(m.validation){
+        var valHtml='<div class="wval"><div class="wval-title">Validaci\u00f3n</div>';
+        m.validation.forEach(function(v){
+          valHtml+='<div class="wcheck'+(v.ok?'':' err')+'"><svg viewBox="0 0 16 16" style="width:12px;height:12px;stroke:'+(v.ok?'#15803d':'#dc2626')+';fill:none;stroke-width:2.5;"><path d="'+(v.ok?'M3 8l3 3 7-7':'M4 4l8 8M12 4l-8 8')+'"/></svg>'+v.label+'</div>';
+        });
+        valHtml+='</div>';
+        inner+=valHtml;
+      }
+      var sender=isUser?'':'<div class="wsender">RAFEbot</div>';
+      msgsHtml+='<div class="wm '+(isUser?'user':'bot')+'"><div class="wm-inner">'+avHtml+'<div>'+sender+'<div class="wb">'+inner+'</div><div class="wt">'+m.time+(isUser?'<span class="wticks">\u2713\u2713</span>':'')+'</div></div></div></div>';
+    }
+  });
+
+  var botStatus=c.operator?('\u270e Modo manual activo \u2014 '+c.operator+' al control'):'El bot est\u00e1 respondiendo autom\u00e1ticamente. Cambi\u00e1 a modo manual para intervenir.';
+  var inputPlaceholder=c.operator?'Escrib\u00ed un mensaje...':'Cambi\u00e1 a manual para escribir...';
+
+  dv.innerHTML='<div class="cd-wrap"><div class="cd-header"><button class="back-btn" onclick="backWa()">&#8592;</button><div><div class="cd-title">Conversaci\u00f3n</div><div class="cd-sub">'+c.client+' \u2014 '+c.session+' ('+c.origin+')</div></div><div style="display:flex;align-items:center;gap:8px;margin-left:auto;">'+regAlertHtml+'<button class="hist-toggle-btn" id="hist-toggle-btn" onclick="toggleClientPanel('+idx+')">Ver historial \u203a</button><div style="position:relative;"><button class="mode-pill '+modeClass+'" onclick="toggleDD(event,\'wdd\')">'+modeLabel+' <span style="font-size:10px;">\u25be</span></button><div class="mode-dd" id="wdd" style="display:none;"><div class="mode-dd-item'+(c.operator?'':' sel')+'" onclick="setWaMode('+idx+',false)"><span style="width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;"></span> Respuesta autom\u00e1tica</div><div class="mode-dd-item'+(c.operator?' sel':'')+'" onclick="setWaMode('+idx+',true)"><span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block;"></span> Respuesta manual</div></div></div></div></div><div class="cd-infobar"><div class="cd-cell"><div class="cd-cell-label">Cliente</div><div class="cd-cell-val">'+c.client+'</div></div><div class="cd-cell"><div class="cd-cell-label">Origen</div><div class="cd-cell-val">'+c.origin+'</div></div><div class="cd-cell"><div class="cd-cell-label">Sesi\u00f3n</div><div class="cd-cell-val">'+c.session+'</div></div></div><div class="cd-body"><div class="cd-chat-area"><div class="wa-msgs" id="wmsgs">'+msgsHtml+'</div><div class="wa-input-row"><div class="wa-input-inner"><div class="wa-clip"><svg viewBox="0 0 16 16" fill="none" stroke="#5a5f7a" stroke-width="1.8"><path d="M12 7l-5 5a3 3 0 01-4-4l6-6a2 2 0 013 3L6 11"/></svg></div><input class="wa-input" id="wa-msg-input" type="text" placeholder="'+inputPlaceholder+'"><button class="wa-send" onclick="sendWaMsg()"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg></button></div><div class="wa-bot-status">'+botStatus+'</div></div></div><div class="client-panel" id="client-side-panel">'+panelHtml+'</div></div></div>';
+
+  setTimeout(function(){var el=document.getElementById('wmsgs');if(el)el.scrollTop=el.scrollHeight;},50);
+}
+
+function sendWaMsg(){
+  var inp=document.getElementById('wa-msg-input');
+  if(inp&&inp.value.trim()){showToast('Mensaje enviado');inp.value='';}
+  else{showToast('Escrib\u00ed un mensaje primero','error');}
+}
+
+function backWa(){
+  document.getElementById('wa-list-view').style.display='block';
+  document.getElementById('wa-detail-view').style.display='none';
+}
+
+function setWaMode(idx,manual){
+  waData[idx].operator=manual?'Adriana M.':null;
+  openWaDetail(idx);
+}
+
+// ===== RENDER EMAIL TABLE =====
+function renderEmailTable(){
+  var statusMap={
+    completado:'<span class="sb completado">\u2713 Procesado</span>',
+    intervencion:'<span class="sb intervencion">\u26a0 Requiere correcci\u00f3n</span>',
+  };
+  document.getElementById('email-tbody').innerHTML=emailData.map(function(c,idx){
+    var modeLabel=c.operator?'<span class="mode-b manual" style="white-space:nowrap;">\u270e Manual \u2014 '+c.operator+'</span>':'<span class="mode-b auto">Autom\u00e1tica</span>';
+    return '<tr><td style="color:#8a8fa8;">'+c.id+'</td><td style="color:#5a5f7a;font-size:12px;">'+c.created+'</td><td style="color:#5a5f7a;font-size:12px;">'+c.updated+'</td><td><div class="avc"><div class="av" style="background:'+c.color+'20;color:'+c.color+';width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;">'+c.initials+'</div><span style="font-weight:500;">'+c.client+'</span></div></td><td>'+c.subject+'</td><td style="text-align:center;">'+(c.hasAtt?'<span style="color:#4169e1;" title="Tiene adjunto">\ud83d\udcce</span>':'\u2014')+'</td><td style="text-align:center;">'+c.msgs+'</td><td>'+modeLabel+'</td><td>'+(statusMap[c.status]||'<span class="sb completado">\u2713 Procesado</span>')+'</td><td><button class="action-btn" onclick="openEmailDetail('+idx+')" title="Ver email"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="10" rx="1"/><path d="M1 5l7 5 7-5"/></svg></button></td></tr>';
+  }).join('');
+}
+
+// ===== OPEN EMAIL DETAIL =====
+function openEmailDetail(idx,preloadMsg){
+  var c=emailData[idx];
+  document.getElementById('email-list-view').style.display='none';
+  var dv=document.getElementById('email-detail-view');
+  dv.style.display='block';
+
+  var threadHtml=c.thread.map(function(m,mi){
+    var isLast=mi===c.thread.length-1;
+    var initials=m.from.split(' ').map(function(w){return w[0];}).join('').slice(0,2);
+    var color=m.isBot?'#4169e1':'#5f6368';
+    var body=m.body.replace(/\n/g,'<br>');
+    var extra='';
+    if(m.att)extra+='<div class="gmail-att">\ud83d\udcce '+m.att.name+' <span style="color:#8a8fa8;font-size:11px;">('+m.att.size+')</span></div>';
+    if(m.warning)extra+='<div class="gmail-warn">'+m.warning.replace(/\n/g,'<br>')+'</div>';
+    var botBadge=m.isBot?' <span style="font-size:10px;background:#eef1ff;color:#4169e1;padding:1px 6px;border-radius:6px;font-weight:600;">RAFEbot</span>':'';
+    return '<div class="gmc"><div class="gmc-hdr" onclick="var b=this.nextElementSibling;b.style.display=b.style.display===\'none\'?\'block\':\'none\';this.querySelector(\'.gmc-chevron\').textContent=b.style.display===\'none\'?\'\u25be\':\'\u25b4\'"><div class="gmc-av" style="background:'+color+';">'+initials+'</div><div style="flex:1;min-width:0;"><div class="gmc-from">'+m.from+botBadge+'</div><div class="gmc-to">Para: laboratorio@rafelab.com.ar</div></div><div class="gmc-date">'+m.date+'</div><span class="gmc-chevron">'+(isLast?'\u25b4':'\u25be')+'</span></div><div style="display:'+(isLast?'block':'none')+'"><div class="gmc-body'+(m.isBot?' bot-b':'')+'">'+body+extra+'</div><div class="gmc-btn-row"><button class="gmc-btn" onclick="showToast(\'Respondiendo...\')">&#8592; Responder</button><button class="gmc-btn" onclick="showToast(\'Reenviando...\')">&#8594; Reenviar</button></div></div></div>';
+  }).join('');
+
+  var urgentBanner=c.urgent?'<div style="background:#fef2f2;border:0.5px solid #fecaca;border-radius:8px;padding:9px 14px;margin-bottom:12px;font-size:12px;color:#dc2626;font-weight:500;">\u26a0 Este email activ\u00f3 una alerta silenciosa en el dashboard por contener palabras clave en el asunto</div>':'';
+  var statusBadge=c.status==='completado'?'<span style="background:#f0fdf4;color:#15803d;font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px;">\u2713 Procesado</span>':'<span style="background:#fef2f2;color:#dc2626;font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px;">\u26a0 Requiere correcci\u00f3n</span>';
+  var modeOperator=c.operator?'<span class="mode-b manual" style="white-space:nowrap;">\u270e Manual \u2014 '+c.operator+'</span>':'';
+
+  var replyArea='';
+  if(preloadMsg){
+    replyArea='<div style="margin:0 18px 14px;"><div style="font-size:10px;font-weight:700;color:#d97706;background:#fffbeb;border:0.5px solid #fde68a;padding:3px 10px;border-radius:10px;display:inline-block;margin-bottom:8px;">\u270e Mensaje pre-cargado \u2014 revis\u00e1 antes de enviar</div><div style="border:0.5px solid #fde68a;border-radius:9px;background:#fffbeb;overflow:hidden;"><textarea id="email-reply-input" style="width:100%;border:none;background:transparent;padding:12px 14px;font-size:13px;color:#202124;line-height:1.6;font-family:inherit;resize:none;outline:none;min-height:70px;">'+preloadMsg+'</textarea><div style="padding:8px 12px;border-top:0.5px solid #fde68a;display:flex;justify-content:flex-end;gap:8px;background:#fff8e1;"><button style="background:none;border:0.5px solid #e4e7f0;border-radius:6px;padding:6px 12px;font-size:12px;color:#5a5f7a;cursor:pointer;" onclick="sendEmailReply(true)">Descartar</button><button style="background:#4169e1;border:none;border-radius:6px;padding:6px 14px;font-size:12px;color:#fff;font-weight:500;cursor:pointer;" onclick="sendEmailReply(false)">Enviar respuesta</button></div></div></div>';
+  }else{
+    replyArea='<div style="margin:0 18px 14px;"><div style="border:0.5px solid #e4e7f0;border-radius:9px;overflow:hidden;"><textarea id="email-reply-input" style="width:100%;border:none;background:#fafbfc;padding:12px 14px;font-size:13px;color:#202124;line-height:1.6;font-family:inherit;resize:none;outline:none;min-height:60px;" placeholder="Escrib\u00ed tu respuesta..."></textarea><div style="padding:8px 12px;border-top:0.5px solid #e4e7f0;display:flex;justify-content:flex-end;gap:8px;"><button style="background:none;border:0.5px solid #e4e7f0;border-radius:6px;padding:6px 12px;font-size:12px;color:#5a5f7a;cursor:pointer;" onclick="sendEmailReply(true)">Descartar</button><button style="background:#4169e1;border:none;border-radius:6px;padding:6px 14px;font-size:12px;color:#fff;font-weight:500;cursor:pointer;" onclick="sendEmailReply(false)">Enviar respuesta</button></div></div></div>';
+  }
+
+  var footerBg=c.operator?'style="background:#fffbeb;border-top:0.5px solid #fde68a;"':'';
+  var footerAvBg=c.operator?'style="background:#d97706;"':'';
+  var footerText=c.operator?('\u270e Modo manual activo \u2014 '+c.operator+' al control'):'El bot responder\u00e1 autom\u00e1ticamente seg\u00fan las instrucciones configuradas...';
+  var footerBtnBg=c.operator?'style="background:#d97706;"':'';
+  var footerBtnText=c.operator?'\u25cf Volver a modo autom\u00e1tico':'\u2190 Responder manualmente';
+
+  dv.innerHTML='<div class="cd-wrap"><div class="cd-header"><button class="back-btn" onclick="backEmail()">&#8592;</button><div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:600;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+c.subject+'</div><div style="display:flex;align-items:center;gap:8px;margin-top:3px;">'+statusBadge+'<span style="font-size:11px;color:#8a8fa8;">'+c.thread.length+' mensajes</span></div></div><div style="display:flex;align-items:center;gap:8px;margin-left:12px;flex-shrink:0;">'+modeOperator+'</div></div><div class="gm-actions-bar"><button class="gm-act-btn" onclick="showToast(\'Respuesta preparada\')">&#8592; Responder</button><button class="gm-act-btn" onclick="showToast(\'Mensaje reenviado\')">&#8594; Reenviar</button><button class="gm-act-btn" onclick="showToast(\'Expandido\')">Expandir todo</button><button class="gm-act-btn" onclick="showToast(\'Colapsado\')">Colapsar</button></div><div class="gm-infobar"><div class="gm-ic"><div class="gm-ic-l">Cliente</div><div class="gm-ic-v">'+c.client+'</div></div><div class="gm-ic"><div class="gm-ic-l">Email</div><div class="gm-ic-v" style="font-size:11px;">'+c.from+'</div></div><div class="gm-ic"><div class="gm-ic-l">Adjuntos</div><div class="gm-ic-v">'+(c.hasAtt?'S\u00ed \u2014 1 archivo':'Sin adjuntos')+'</div></div><div class="gm-ic"><div class="gm-ic-l">Canal</div><div class="gm-ic-v">Email</div></div></div><div class="gmail-thread">'+urgentBanner+threadHtml+'</div>'+replyArea+'<div class="gm-footer" '+footerBg+'><div class="gm-footer-bot"><div class="gm-footer-av" '+footerAvBg+'><svg viewBox="0 0 16 16" width="12" height="12" stroke="#fff" fill="none" stroke-width="1.8"><rect x="2" y="5" width="12" height="8" rx="2"/><path d="M5 5V3a3 3 0 016 0v2"/><circle cx="5.5" cy="9" r="1" fill="#fff" stroke="none"/><circle cx="10.5" cy="9" r="1" fill="#fff" stroke="none"/></svg></div>'+footerText+'</div><button class="gm-footer-btn" '+footerBtnBg+' onclick="showToast(\'Modo cambiado\',\'info\')">'+footerBtnText+'</button></div></div>';
+}
+
+function sendEmailReply(discard){
+  var ta=document.getElementById('email-reply-input');
+  if(discard){showToast('Borrador descartado','info');}
+  else if(ta&&ta.value.trim()){showToast('Respuesta enviada correctamente');}
+  else{showToast('Escrib\u00ed un mensaje antes de enviar','error');return;}
+  if(ta)ta.value='';
+}
+
+function backEmail(){
+  document.getElementById('email-list-view').style.display='block';
+  document.getElementById('email-detail-view').style.display='none';
+}
+
+// ===== NAVIGATION =====
+function navToConvo(id,preload){
+  var idx=waData.findIndex(function(c){return c.id===id;});
+  if(idx<0)return;
+  var navEl=document.querySelector('.nav-item[onclick*="whatsapp"]');
+  showPage('whatsapp',navEl);
+  var msg=preload||waPreloads[id]||'';
+  setTimeout(function(){
+    openWaDetail(idx);
+    if(msg){
+      setTimeout(function(){
+        var inp=document.getElementById('wa-msg-input');
+        if(inp){
+          inp.value=msg;
+          inp.style.background='#fffbeb';
+          inp.style.border='1px solid #fde68a';
+          inp.focus();
+        }
+      },150);
+    }
+  },50);
+}
+
+function navToEmail(id,preload){
+  var idx=emailData.findIndex(function(c){return c.id===id;});
+  if(idx<0)return;
+  var navEl=document.querySelector('.nav-item[onclick*="emails"]');
+  showPage('emails',navEl);
+  var msg=preload||emailPreloads[id]||'';
+  setTimeout(function(){openEmailDetail(idx,msg||null);},50);
+}
+
+// ===== UI HELPERS =====
+function toggleDD(e,id){
+  e.stopPropagation();
+  var dd=document.getElementById(id);
+  if(dd)dd.style.display=dd.style.display==='none'?'block':'none';
+}
+document.addEventListener('click',function(){
+  document.querySelectorAll('.mode-dd').forEach(function(d){d.style.display='none';});
+});
+
+function showToast(msg,type){
+  type=type||'success';
+  var t=document.getElementById('toast');
+  var icons={success:'\u2713',error:'\u26a0',info:'\u25cf'};
+  t.className='toast '+type;
+  t.innerHTML='<span>'+icons[type]+'</span> '+msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer=setTimeout(function(){t.classList.remove('show');},3000);
+}
+
+function switchInstr(idx,el){
+  document.querySelectorAll('.instr-tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('instr-0').style.display=idx===0?'block':'none';
+  document.getElementById('instr-1').style.display=idx===1?'block':'none';
+}
+
+function switchCfg(idx,el){
+  document.querySelectorAll('.cfg-nav-item').forEach(function(n){n.classList.remove('active');});
+  el.classList.add('active');
+  for(var i=0;i<5;i++){var t=document.getElementById('cfg-'+i);if(t)t.style.display=i===idx?'block':'none';}
+}
+
+// ===== INIT =====
+renderWaTable();
+renderEmailTable();
+
+</script>
+<div id="toast" class="toast"></div>
+</body>
+</html>
