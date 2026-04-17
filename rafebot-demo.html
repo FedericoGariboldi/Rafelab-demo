@@ -75,27 +75,30 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .ai-text{font-size:13px;color:#1a1a2e;line-height:1.55;font-weight:500;}
 .ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
 .ai-btn{font-size:11.5px;color:#4169e1;font-weight:500;background:#eef1ff;padding:5px 11px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
-.dashboard-grid{display:grid;grid-template-columns:1fr 280px;gap:16px;}
+.dashboard-grid{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start;}
 .section-title{font-size:13px;font-weight:600;color:#1a1a2e;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
 .section-title a{font-size:11px;font-weight:400;color:#4169e1;cursor:pointer;}
 .tiers-card{background:#fff;border:1px solid #e4e7f0;border-radius:10px;padding:16px 18px;margin-bottom:16px;}
 .tier-slabel{font-size:11px;font-weight:700;color:#b0b5c8;text-transform:uppercase;letter-spacing:.07em;margin:11px 0 5px;display:flex;align-items:center;gap:5px;}
 .tier-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-.tier-row{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:7px;margin-bottom:3px;cursor:pointer;transition:background .12s;}
-.tier-row:hover{background:#f9fafc;}
+.tier-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;margin-bottom:2px;cursor:pointer;transition:background .15s,padding .15s;}
+.tier-row:hover{background:#f0f4ff;}
 .tier-client{flex:1;font-size:13px;font-weight:500;color:#1a1a2e;}
-.tier-detail{font-size:11px;color:#8a8fa8;}
+.tier-detail{font-size:11px;color:#8a8fa8;max-height:0;overflow:hidden;opacity:0;transition:max-height .2s ease,opacity .2s ease,margin .2s ease;margin-top:0;}
+.tier-row:hover .tier-detail{max-height:40px;opacity:1;margin-top:2px;}
 .tier-tag{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;white-space:nowrap;}
 .tt-red{background:#fef2f2;color:#dc2626;} .tt-amber{background:#fffbeb;color:#d97706;} .tt-blue{background:#eef1ff;color:#4169e1;}
 .tier-action{font-size:11px;color:#4169e1;cursor:pointer;font-weight:500;white-space:nowrap;}
 .alerts-card{background:#fff;border:1px solid #e4e7f0;border-radius:10px;padding:16px 18px;}
-.alert-item{padding:9px 11px;border-radius:7px;margin-bottom:7px;border-left:3px solid;}
+.alert-item{padding:9px 11px;border-radius:7px;margin-bottom:7px;border-left:3px solid;cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.alert-item:hover{transform:translateX(2px);box-shadow:0 2px 8px rgba(0,0,0,0.06);}
 .alert-item.red{background:#fef2f2;border-color:#ef4444;}
 .alert-item.amber{background:#fffbeb;border-color:#f59e0b;}
 .alert-item.blue{background:#eef1ff;border-color:#4169e1;}
 .alert-item.green{background:#f0fdf4;border-color:#22c55e;}
-.alert-title{font-size:12px;font-weight:600;color:#1a1a2e;margin-bottom:2px;}
-.alert-desc{font-size:12px;color:#8a8fa8;}
+.alert-title{font-size:12px;font-weight:600;color:#1a1a2e;}
+.alert-desc{font-size:11px;color:#8a8fa8;max-height:0;overflow:hidden;opacity:0;transition:max-height .2s ease,opacity .2s ease,margin .2s ease;margin-top:0;}
+.alert-item:hover .alert-desc{max-height:40px;opacity:1;margin-top:3px;}
 .table-card{background:#fff;border:1px solid #e4e7f0;border-radius:10px;overflow:hidden;}
 .tc-hdr{padding:13px 16px;border-bottom:1px solid #e4e7f0;display:flex;align-items:center;justify-content:space-between;}
 .tc-hdr h3{font-size:13px;font-weight:600;color:#1a1a2e;}
@@ -153,11 +156,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .wm{margin-bottom:8px;display:flex;flex-direction:column;}
 .wm.bot{align-items:flex-start;} .wm.user{align-items:flex-end;}
 .wm.sys{align-items:center;margin:9px 0;}
-.wm-inner{display:flex;align-items:flex-start;gap:8px;}
+.wm-inner{display:flex;align-items:flex-start;gap:8px;max-width:68%;}
 .wm.user .wm-inner{flex-direction:row-reverse;}
 .w-av{width:30px;height:30px;border-radius:50%;background:#4169e1;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .w-av svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.8;}
-.wb{max-width:68%;padding:8px 12px 6px;border-radius:8px;font-size:13px;line-height:1.5;word-break:break-word;}
+.wb{padding:8px 12px 6px;border-radius:8px;font-size:13px;line-height:1.5;word-break:break-word;}
 .wm.bot .wb{background:#fff;border:0.5px solid #e8eaf0;border-radius:2px 12px 12px 12px;}
 .wm.user .wb{background:#dcf8c6;border:0.5px solid #b8f0c0;border-radius:12px 2px 12px 12px;}
 .wm.sys .wb{background:rgba(255,255,255,0.8);color:#5a5f7a;font-size:11px;text-align:center;border-radius:10px;padding:4px 14px;max-width:80%;border:0.5px solid #e8eaf0;}
@@ -329,7 +332,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <div onclick="goToAlerts()" style="margin:8px 12px 6px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:9px;padding:11px 14px;cursor:pointer;transition:background .15s;" onmouseover="this.style.background='rgba(239,68,68,0.2)'" onmouseout="this.style.background='rgba(239,68,68,0.12)'">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#ef4444" stroke-width="1.8"><circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v.5"/></svg>
-      <span style="font-size:13px;font-weight:600;color:#ef4444;">4 alertas activas</span>
+      <span style="font-size:13px;font-weight:600;color:#ef4444;" id="sidebar-alert-count">4 alertas activas</span>
     </div>
     <div style="font-size:11px;color:rgba(239,68,68,0.7);padding-left:22px;">Requieren atención inmediata</div>
   </div>
@@ -354,78 +357,56 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <!-- DASHBOARD -->
     <div class="page active" id="page-dashboard">
       <div class="metrics-grid">
-        <div class="mc"><div class="mc-top"><div class="mc-label">Estudios procesados hoy</div><div class="mc-icon blue"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#4169e1" stroke-width="1.8"><path d="M2 8l4 4 8-8"/></svg></div></div><div class="mc-val">192</div><div class="mc-sub green">↑ 14% vs ayer · 1.344 análisis</div></div>
-        <div class="mc"><div class="mc-top"><div class="mc-label">Estudios en proceso</div><div class="mc-icon amber"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#d97706" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg></div></div><div class="mc-val">47</div><div class="mc-sub amber">8 con alerta de vencimiento</div></div>
-        <div class="mc"><div class="mc-top"><div class="mc-label">Finalizados este mes</div><div class="mc-icon green"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#15803d" stroke-width="1.8"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M5 8l2 2 4-4"/></svg></div></div><div class="mc-val">3.840</div><div class="mc-sub muted">↑ 8% vs mes anterior</div></div>
-        <div class="mc"><div class="mc-top"><div class="mc-label">Tasa de automatización</div><div class="mc-icon purple"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#7c3aed" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg></div></div><div class="mc-val">87%</div><div class="mc-sub green">↑ 5% vs mes anterior</div></div>
-      </div>
-
-      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div style="width:32px;height:32px;background:#dcfce7;border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#15803d" stroke-width="1.8"><path d="M2 4l6 5 6-5"/><rect x="1" y="3" width="14" height="10" rx="1"/></svg></div>
-          <div>
-            <div style="font-size:13px;font-weight:600;color:#15803d;">47 notificaciones outbound enviadas hoy</div>
-            <div style="font-size:11px;color:#86efac;">Resultados disponibles notificados automáticamente a clientes · 0 intervenciones manuales</div>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <span style="font-size:11px;font-weight:500;background:#dcfce7;color:#15803d;padding:4px 10px;border-radius:6px;cursor:pointer;" onclick="navToConvo(112)">Ver caso Ricolac →</span>
-        </div>
-      </div>
-      <div class="ai-card">
-        <div class="ai-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-        <div style="flex:1;">
-          <div class="ai-label">Análisis predictivo · RAFEbot IA</div>
-          <div class="ai-text">
-            <strong>Cobros próximos en riesgo:</strong> 4 clientes tienen facturas vencidas o por vencer en los próximos 7 días por un total de <strong>$2.847.300</strong>. Frigorífico Norte SA ($847k) y Milkaut SA ($1.2M) concentran el 72% del monto. Se recomienda enviar recordatorio hoy antes del cierre administrativo.<br>
-            <span style="font-size:12px;color:#8a8fa8;margin-top:4px;display:block;">También: Frigorífico Norte SA no registró ingresos hoy (históricamente envía los martes) · Manfrey Coop. tiene archivo con errores sin corregir desde hace 3 horas</span>
-          </div>
-          <div class="ai-actions">
-            <span class="ai-btn" onclick="showPage('clientes',document.querySelector('[onclick*=clientes]'))">→ Ver clientes con deuda</span>
-            <span class="ai-btn" onclick="showPage('whatsapp',document.querySelector('[onclick*=whatsapp]'))">→ Ver conversaciones activas</span>
-          </div>
-        </div>
+        <div class="mc" style="cursor:pointer;transition:box-shadow .15s,transform .15s;" onmouseenter="this.style.boxShadow='0 4px 16px rgba(65,105,225,0.12)';this.style.transform='translateY(-1px)'" onmouseleave="this.style.boxShadow='';this.style.transform=''" onclick="showPage('ingresos',document.querySelector('[onclick*=ingresos]'))"><div class="mc-top"><div class="mc-label">Estudios procesados hoy</div><div class="mc-icon blue"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#4169e1" stroke-width="1.8"><path d="M2 8l4 4 8-8"/></svg></div></div><div class="mc-val">192</div><div class="mc-sub green">↑ 14% vs ayer · 1.344 análisis</div></div>
+        <div class="mc" style="cursor:pointer;transition:box-shadow .15s,transform .15s;" onmouseenter="this.style.boxShadow='0 4px 16px rgba(217,119,6,0.12)';this.style.transform='translateY(-1px)'" onmouseleave="this.style.boxShadow='';this.style.transform=''" onclick="showPage('ingresos',document.querySelector('[onclick*=ingresos]'))"><div class="mc-top"><div class="mc-label">Estudios en proceso</div><div class="mc-icon amber"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#d97706" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg></div></div><div class="mc-val">47</div><div class="mc-sub amber">8 con alerta de vencimiento</div></div>
+        <div class="mc" style="cursor:pointer;transition:box-shadow .15s,transform .15s;" onmouseenter="this.style.boxShadow='0 4px 16px rgba(21,128,61,0.12)';this.style.transform='translateY(-1px)'" onmouseleave="this.style.boxShadow='';this.style.transform=''" onclick="showPage('ingresos',document.querySelector('[onclick*=ingresos]'))"><div class="mc-top"><div class="mc-label">Finalizados este mes</div><div class="mc-icon green"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#15803d" stroke-width="1.8"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M5 8l2 2 4-4"/></svg></div></div><div class="mc-val">3.840</div><div class="mc-sub muted">↑ 8% vs mes anterior</div></div>
+        <div class="mc" style="cursor:pointer;transition:box-shadow .15s,transform .15s;" onmouseenter="this.style.boxShadow='0 4px 16px rgba(124,58,237,0.12)';this.style.transform='translateY(-1px)'" onmouseleave="this.style.boxShadow='';this.style.transform=''" onclick="showToast('Esta sección está en construcción 🚧','info')"><div class="mc-top"><div class="mc-label">Tasa de automatización</div><div class="mc-icon purple"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#7c3aed" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg></div></div><div class="mc-val">87%</div><div class="mc-sub green">↑ 5% vs mes anterior</div></div>
       </div>
 
       <div class="dashboard-grid">
         <div>
-          <div class="tiers-card">
-            <div class="section-title">Priorización por riesgo <a onclick="showPage('ingresos',document.querySelector('[onclick*=ingresos]'))">Ver ingresos →</a></div>
-            <div class="tier-slabel"><span class="tier-dot" style="background:#ef4444;"></span>Tier 1 — Alta urgencia</div>
-            <div class="tier-row"><span class="tier-dot" style="background:#ef4444;"></span><div><div style="font-size:13px;font-weight:500;">Milkaut SA</div><div style="font-size:11px;color:#8a8fa8;">Microbiológico · vence hoy 17:00 · factura pendiente $1.2M</div></div><span class="tier-tag tt-red">Crítico</span><span class="tier-action" onclick="navToEmail(204)">Atender →</span></div>
-            <div class="tier-row"><span class="tier-dot" style="background:#ef4444;"></span><div><div style="font-size:13px;font-weight:500;">Frigorífico Norte SA</div><div style="font-size:11px;color:#8a8fa8;">Sin ingreso hoy · escalado activo · factura $847k</div></div><span class="tier-tag tt-red">Escalado</span><span class="tier-action" onclick="navToConvo(116)">Atender →</span></div>
-            <div class="tier-row"><span class="tier-dot" style="background:#ef4444;"></span><div><div style="font-size:13px;font-weight:500;">Lácteos San Martín</div><div style="font-size:11px;color:#8a8fa8;">Lote #1204 · coliformes fuera de parámetro · requiere notificación urgente</div></div><span class="tier-tag tt-red">Fuera de parámetro</span><span class="tier-action" onclick="navToConvo(117,'Hola, te contactamos desde RAFElab con una novedad importante sobre el análisis del lote #1204. Detectamos un resultado fuera de parámetro en el recuento de coliformes. Te recomendamos retener el lote hasta recibir el informe completo que te estamos enviando ahora. Ante cualquier consulta, estamos acá.')">Notificar →</span></div>
-            <div class="tier-slabel"><span class="tier-dot" style="background:#f59e0b;"></span>Tier 2 — Media prioridad</div>
-            <div class="tier-row"><span class="tier-dot" style="background:#f59e0b;"></span><div><div style="font-size:13px;font-weight:500;">Sancor Cooperativa</div><div style="font-size:11px;color:#8a8fa8;">Efluente industrial · tiempo estimado vence mañana</div></div><span class="tier-tag tt-amber">Por vencer</span><span class="tier-action" onclick="navToConvo(114)">Ver →</span></div>
-            <div class="tier-row"><span class="tier-dot" style="background:#f59e0b;"></span><div><div style="font-size:13px;font-weight:500;">Manfrey Coop.</div><div style="font-size:11px;color:#8a8fa8;">Archivo con errores sin corregir · 3 hs sin respuesta</div></div><span class="tier-tag tt-amber">Revisión</span><span class="tier-action" onclick="navToConvo(110,'Hola! Pasaron unas horas y todavía no recibimos el archivo corregido. ¿Pudiste revisar mi último mensaje? En cuanto nos lo enviés, procesamos el ingreso enseguida.')">Recordar →</span></div>
-            <div class="tier-slabel"><span class="tier-dot" style="background:#4169e1;"></span>Tier 3 — Baja prioridad</div>
-            <div class="tier-row"><span class="tier-dot" style="background:#4169e1;"></span><div><div style="font-size:13px;font-weight:500;">Distribuidora El Molino</div><div style="font-size:11px;color:#8a8fa8;">Alta completada hoy · CLI-2025-0312</div></div><span class="tier-tag tt-blue">Nuevo cliente</span><span class="tier-action" onclick="navToConvo(115)">Ver →</span></div>
-            <div class="tier-row"><span class="tier-dot" style="background:#4169e1;"></span><div><div style="font-size:13px;font-weight:500;">Sancor Coop.</div><div style="font-size:11px;color:#8a8fa8;">Agua de proceso · ingreso confirmado · todo ok</div></div><span class="tier-tag tt-blue">Normal</span><span class="tier-action" onclick="navToConvo(114)">Ver →</span></div>
-          </div>
-          <div class="table-card">
-            <div class="tc-hdr"><h3>Actividad reciente</h3><a style="font-size:11px;color:#4169e1;cursor:pointer;" onclick="showPage('whatsapp',document.querySelector('[onclick*=whatsapp]'))">Ver todas →</a></div>
-            <table><thead><tr><th>Cliente</th><th>Canal</th><th>Motivo</th><th>Estado</th><th>Hora</th></tr></thead>
-            <tbody>
-              <tr onclick="navToConvo(117)"><td><div class="avc"><div class="av amber">LS</div>Lácteos San Martín</div></td><td><span class="cb wp">WhatsApp</span></td><td>Ingreso muestras</td><td><span class="sb bot">● Bot activo</span></td><td>14:32</td></tr>
-              <tr onclick="navToConvo(116)"><td><div class="avc"><div class="av blue">FN</div>Frigorífico Norte SA</div></td><td><span class="cb wp">WhatsApp</span></td><td>Estado análisis</td><td><span class="sb escalado">⚑ Escalado</span></td><td>13:15</td></tr>
-              <tr onclick="navToConvo(115)"><td><div class="avc"><div class="av green">DM</div>Distribuidora El Molino</div></td><td><span class="cb wp">WhatsApp</span></td><td>Alta cliente</td><td><span class="sb completado">✓ Completado</span></td><td>12:48</td></tr>
-              <tr onclick="navToEmail(202)"><td><div class="avc"><div class="av red">MC</div>Manfrey Coop.</div></td><td><span class="cb email">Email</span></td><td>Ingreso muestras</td><td><span class="sb intervencion">⚠ Requiere corrección</span></td><td>11:50</td></tr>
-              <tr onclick="navToConvo(113)"><td><div class="avc"><div class="av blue">CR</div>Cremigal SRL</div></td><td><span class="cb wp">WhatsApp</span></td><td>Ingreso muestras</td><td><span class="sb manual-op">✎ Manual — Adriana M.</span></td><td>09:15</td></tr>
-            </tbody></table>
+          <div class="alerts-card">
+            <div class="section-title">Alertas activas</div>
+            <div class="alert-item red" style="cursor:pointer;" onclick="navToEmail(204)"><div class="alert-title">Milkaut SA — análisis vence hoy 17:00 <span style="float:right;font-size:10px;color:#dc2626;">Atender &rarr;</span></div><div class="alert-desc">Microbiológico · factura pendiente $1.2M · ING-2025-0846</div></div>
+            <div class="alert-item red" style="cursor:pointer;" onclick="navToConvo(116)"><div class="alert-title">Frigorífico Norte SA — conversación escalada <span style="float:right;font-size:10px;color:#dc2626;">Atender &rarr;</span></div><div class="alert-desc">Sin ingreso hoy · negociación precios · factura $847k</div></div>
+            <div class="alert-item red" style="cursor:pointer;" onclick="navToConvo(117,'Hola, te contactamos desde RAFElab con una novedad importante sobre el análisis del lote #1204. Detectamos un resultado fuera de parámetro en el recuento de coliformes. Te recomendamos retener el lote hasta recibir el informe completo que te estamos enviando ahora. Ante cualquier consulta, estamos acá.')"><div class="alert-title">Lácteos San Martín — fuera de parámetro <span style="float:right;font-size:10px;color:#dc2626;">Notificar &rarr;</span></div><div class="alert-desc">Lote #1204 · coliformes · requiere notificación urgente</div></div>
+            <div class="alert-item amber" style="cursor:pointer;" onclick="navToConvo(114)"><div class="alert-title">Sancor Cooperativa — análisis por vencer <span style="float:right;font-size:10px;color:#d97706;">Ver &rarr;</span></div><div class="alert-desc">Efluente industrial · vence mañana</div></div>
+            <div class="alert-item amber" style="cursor:pointer;" onclick="navToConvo(110,'Hola! Pasaron unas horas y todavía no recibimos el archivo corregido. ¿Pudiste revisar mi último mensaje? En cuanto nos lo enviés, procesamos el ingreso enseguida.')"><div class="alert-title">Manfrey Coop. — sin respuesta hace 3 hs <span style="float:right;font-size:10px;color:#d97706;">Recordar &rarr;</span></div><div class="alert-desc">Archivo con errores pendiente de corrección</div></div>
+            <div class="alert-item amber" style="cursor:pointer;" onclick="navToConvo(112)"><div class="alert-title">Ricolac SA — sin respuesta 72 hs <span style="float:right;font-size:10px;color:#d97706;">Ver &rarr;</span></div><div class="alert-desc">Bot envió resultado · sin confirmación del cliente</div></div>
+            <div style="margin:10px 0 6px;padding:0 2px;font-size:10px;font-weight:700;color:#b0b5c8;text-transform:uppercase;letter-spacing:.08em;border-top:1px solid #f0f2f7;padding-top:10px;">Sistema</div>
+            <div class="alert-item red" style="cursor:pointer;" onclick="navToEmail(201)"><div class="alert-title">Email con palabra clave detectada <span style="float:right;font-size:10px;color:#dc2626;">Ver &rarr;</span></div><div class="alert-desc">Manfrey Coop. · asunto contiene "URGENTE" · 11:50</div></div>
+            <div class="alert-item blue" style="cursor:pointer;" onclick="showPage('ingresos',document.querySelector('[onclick*=ingresos]'))"><div class="alert-title">8 ingresos pendientes de validación <span style="float:right;font-size:10px;color:#4169e1;">Ver &rarr;</span></div><div class="alert-desc">Requieren revisión antes del envío a DIAMO</div></div>
+            <div class="alert-item green" style="cursor:pointer;" onclick="showPage('configuracion',document.querySelector('[onclick*=configuracion]'))"><div class="alert-title">DIAMO sincronizado <span style="float:right;font-size:10px;color:#15803d;">Ver &rarr;</span></div><div class="alert-desc">Último envío exitoso hace 4 min · 24 registros</div></div>
           </div>
         </div>
         <div>
-          <div class="alerts-card">
-            <div class="section-title">Alertas activas</div>
-            <div class="alert-item red" style="cursor:pointer;" onclick="navToEmail(201)"><div class="alert-title">Email con palabra clave detectada <span style="float:right;font-size:10px;color:#dc2626;">Ver &rarr;</span></div><div class="alert-desc">Manfrey Coop. &middot; asunto contiene "URGENTE" &middot; 11:50</div></div>
-            <div class="alert-item red" style="cursor:pointer;" onclick="showPage('clientes',document.querySelector('[onclick*=clientes]'))"><div class="alert-title">Cobros en riesgo &mdash; $2.847.300 <span style="float:right;font-size:10px;color:#dc2626;">Ver &rarr;</span></div><div class="alert-desc">4 clientes &middot; vencen en los pr&oacute;ximos 7 d&iacute;as</div></div>
-            <div class="alert-item red" style="cursor:pointer;" onclick="navToConvo(116)"><div class="alert-title">Conversaci&oacute;n escalada <span style="float:right;font-size:10px;color:#dc2626;">Atender &rarr;</span></div><div class="alert-desc">Frigor&iacute;fico Norte SA &middot; negociaci&oacute;n precios &middot; 13:15</div></div>
-            <div class="alert-item amber" style="cursor:pointer;" onclick="showPage('ingresos',document.querySelector('[onclick*=ingresos]'))"><div class="alert-title">An&aacute;lisis vence hoy 17:00 <span style="float:right;font-size:10px;color:#d97706;">Ver &rarr;</span></div><div class="alert-desc">Milkaut SA &middot; microbiol&oacute;gico &middot; ING-2025-0846</div></div>
-            <div class="alert-item amber" style="cursor:pointer;" onclick="navToEmail(202)"><div class="alert-title">Archivo con errores sin corregir <span style="float:right;font-size:10px;color:#d97706;">Ver &rarr;</span></div><div class="alert-desc">Manfrey Coop. &middot; 3 hs esperando correcci&oacute;n</div></div>
-            <div class="alert-item amber" style="cursor:pointer;" onclick="navToConvo(112)"><div class="alert-title">Ricolac SA sin respuesta &mdash; 72 hs <span style="float:right;font-size:10px;color:#d97706;">Ver &rarr;</span></div><div class="alert-desc">Bot envi&oacute; resultado &middot; sin confirmaci&oacute;n del cliente</div></div>
-            <div class="alert-item red" style="cursor:pointer;" onclick="navToConvo(116)"><div class="alert-title">Vencimiento regulatorio detectado <span style="float:right;font-size:10px;color:#dc2626;">Contactar →</span></div><div class="alert-desc">Frigorífico Norte SA · no registró ingreso hoy (martes) · frecuencia: martes y viernes</div></div>
-            <div class="alert-item blue" style="cursor:pointer;" onclick="showPage('ingresos',document.querySelector('[onclick*=ingresos]'))"><div class="alert-title">8 ingresos pendientes de validaci&oacute;n <span style="float:right;font-size:10px;color:#4169e1;">Ver &rarr;</span></div><div class="alert-desc">Requieren revisi&oacute;n antes del env&iacute;o a DIAMO</div></div>
-            <div class="alert-item green" style="cursor:pointer;" onclick="showPage('configuracion',document.querySelector('[onclick*=configuracion]'))"><div class="alert-title">DIAMO sincronizado <span style="float:right;font-size:10px;color:#15803d;">Ver &rarr;</span></div><div class="alert-desc">&Uacute;ltimo env&iacute;o exitoso hace 4 min &middot; 24 registros</div></div>
+          <div class="table-card">
+            <div class="tc-hdr" style="cursor:pointer;user-select:none;" onclick="toggleActivity()">
+              <h3>Actividad reciente</h3>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <a style="font-size:11px;color:#4169e1;" onclick="event.stopPropagation();showPage('whatsapp',document.querySelector('[onclick*=whatsapp]'))">Ver todas →</a>
+                <span id="activity-chevron" style="font-size:11px;color:#b0b5c8;transition:transform .2s;display:inline-block;">▼</span>
+              </div>
+            </div>
+            <div id="activity-body" style="display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s ease;">
+              <div style="overflow:hidden;">
+                <table style="width:100%;table-layout:fixed;border-collapse:collapse;">
+                  <colgroup>
+                    <col style="width:38%">
+                    <col style="width:22%">
+                    <col style="width:40%">
+                  </colgroup>
+                  <thead><tr><th>Cliente</th><th>Canal</th><th>Estado</th></tr></thead>
+                  <tbody>
+                    <tr onclick="navToConvo(117)"><td><div class="avc"><div class="av amber">LS</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Lácteos San Martín</span></div></td><td><span class="cb wp">WhatsApp</span></td><td><span class="sb bot">● Bot activo</span></td></tr>
+                    <tr onclick="navToConvo(116)"><td><div class="avc"><div class="av blue">FN</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Frigorífico Norte SA</span></div></td><td><span class="cb wp">WhatsApp</span></td><td><span class="sb escalado">⚑ Escalado</span></td></tr>
+                    <tr onclick="navToConvo(115)"><td><div class="avc"><div class="av green">DM</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Distribuidora El Molino</span></div></td><td><span class="cb wp">WhatsApp</span></td><td><span class="sb completado">✓ Completado</span></td></tr>
+                    <tr onclick="navToEmail(202)"><td><div class="avc"><div class="av red">MC</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Manfrey Coop.</span></div></td><td><span class="cb email">Email</span></td><td><span class="sb intervencion">⚠ Requiere corrección</span></td></tr>
+                    <tr onclick="navToConvo(113)"><td><div class="avc"><div class="av blue">CR</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Cremigal SRL</span></div></td><td><span class="cb wp">WhatsApp</span></td><td><span class="sb manual-op">✎ Manual — Adriana M.</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -848,7 +829,8 @@ function openWaDetail(idx){
       msgsHtml+='<div class="manual-tag">\u270e '+m.text+'</div>';
     }else{
       var isUser=m.t==='user';
-      var avHtml=isUser?'':'<div class="w-av"><svg viewBox="0 0 16 16"><rect x="2" y="5" width="12" height="8" rx="2"/><path d="M5 5V3a3 3 0 016 0v2"/><circle cx="5.5" cy="9" r="1" fill="#fff" stroke="none"/><circle cx="10.5" cy="9" r="1" fill="#fff" stroke="none"/></svg></div>';
+      var isBotOrOp=!isUser;
+      var avHtml=isUser?'<div class="w-av" style="background:#e2e8f0;"><svg viewBox="0 0 16 16" fill="none" stroke="#64748b" stroke-width="1.8"><circle cx="8" cy="5" r="2.5"/><path d="M3 13c0-2.8 2.2-5 5-5s5 2.2 5 5"/></svg></div>':'';
       var inner='';
       if(m.file)inner+='<div class="wfile"><div class="wfile-icon"><svg viewBox="0 0 16 16" fill="none" stroke="#15803d" stroke-width="1.5"><path d="M3 2h7l3 3v9H3V2z"/><path d="M10 2v3h3"/></svg></div><div><div class="wfile-name">'+m.file.name+'</div><div class="wfile-size">'+m.file.size+'</div></div><div class="wfile-ver">Ver</div></div>';
       if(m.text)inner+='<div>'+m.text.replace(/\n/g,'<br>')+'</div>';
@@ -860,8 +842,8 @@ function openWaDetail(idx){
         valHtml+='</div>';
         inner+=valHtml;
       }
-      var sender=isUser?'':'<div class="wsender">RAFEbot</div>';
-      msgsHtml+='<div class="wm '+(isUser?'user':'bot')+'"><div class="wm-inner">'+avHtml+'<div>'+sender+'<div class="wb">'+inner+'</div><div class="wt">'+m.time+(isUser?'<span class="wticks">\u2713\u2713</span>':'')+'</div></div></div></div>';
+      var sender=isUser?'<div class="wsender" style="color:#64748b;">'+c.client+'</div>':'<div class="wsender">RAFEbot</div>';
+      msgsHtml+='<div class="wm '+(isUser?'bot':'user')+'"><div class="wm-inner">'+avHtml+'<div>'+sender+'<div class="wb">'+inner+'</div><div class="wt">'+m.time+(!isUser?'<span class="wticks">\u2713\u2713</span>':'')+'</div></div></div></div>';
     }
   });
 
@@ -875,8 +857,22 @@ function openWaDetail(idx){
 
 function sendWaMsg(){
   var inp=document.getElementById('wa-msg-input');
-  if(inp&&inp.value.trim()){showToast('Mensaje enviado');inp.value='';}
-  else{showToast('Escrib\u00ed un mensaje primero','error');}
+  if(!inp||!inp.value.trim()){showToast('Escribí un mensaje primero','error');return;}
+  var text=inp.value.trim();
+  var msgs=document.getElementById('wmsgs');
+  if(msgs){
+    var now=new Date();
+    var time=(now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+    var div=document.createElement('div');
+    div.className='wm user';
+    div.innerHTML='<div class="wm-inner"><div><div class="wb">'+text.replace(/\n/g,'<br>')+'</div><div class="wt">'+time+' <span class="wticks">✓✓</span></div></div></div>';
+    msgs.appendChild(div);
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+  inp.value='';
+  inp.style.background='';
+  inp.style.border='';
+  showToast('Mensaje enviado');
 }
 
 function backWa(){
@@ -942,10 +938,24 @@ function openEmailDetail(idx,preloadMsg){
 
 function sendEmailReply(discard){
   var ta=document.getElementById('email-reply-input');
-  if(discard){showToast('Borrador descartado','info');}
-  else if(ta&&ta.value.trim()){showToast('Respuesta enviada correctamente');}
-  else{showToast('Escrib\u00ed un mensaje antes de enviar','error');return;}
-  if(ta)ta.value='';
+  if(discard){if(ta)ta.value='';showToast('Borrador descartado','info');return;}
+  if(!ta||!ta.value.trim()){showToast('Escribí un mensaje antes de enviar','error');return;}
+  var text=ta.value.trim();
+  var thread=document.querySelector('.gmail-thread');
+  if(thread){
+    var now=new Date();
+    var time='Hoy '+(now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+    var div=document.createElement('div');
+    div.className='gmc';
+    div.style.borderLeft='3px solid #4169e1';
+    var emailVals=document.querySelectorAll('.gm-ic-v');
+    var recipient=emailVals.length>1?emailVals[1].textContent:'cliente';
+    div.innerHTML='<div class="gmc-hdr" style="background:#f0f4ff;"><div class="gmc-av" style="background:#4169e1;">AM</div><div style="flex:1;min-width:0;"><div class="gmc-from">Adriana M.</div><div class="gmc-to">Para: '+recipient+'</div></div><div class="gmc-date">'+time+'</div></div><div class="gmc-body" style="background:#fff;">'+text.replace(/\n/g,'<br>')+'</div>';
+    thread.appendChild(div);
+    thread.scrollTop=thread.scrollHeight;
+  }
+  ta.value='';
+  showToast('Respuesta enviada correctamente');
 }
 
 function backEmail(){
@@ -1019,9 +1029,23 @@ function switchCfg(idx,el){
   for(var i=0;i<5;i++){var t=document.getElementById('cfg-'+i);if(t)t.style.display=i===idx?'block':'none';}
 }
 
+// ===== ACTIVITY TOGGLE =====
+function toggleActivity(){
+  var body=document.getElementById('activity-body');
+  var chev=document.getElementById('activity-chevron');
+  var collapsed=body.style.gridTemplateRows==='0fr';
+  body.style.gridTemplateRows=collapsed?'1fr':'0fr';
+  chev.style.transform=collapsed?'':'rotate(-90deg)';
+}
+
 // ===== INIT =====
 renderWaTable();
 renderEmailTable();
+(function(){
+  var count=document.querySelectorAll('.alert-item.red').length;
+  var el=document.getElementById('sidebar-alert-count');
+  if(el) el.textContent=count+' alerta'+(count!==1?'s':'')+' activa'+(count!==1?'s':'');
+})();
 
 </script>
 <div id="toast" class="toast"></div>

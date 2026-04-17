@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAFElab — Acceso</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --blue:#3a5fd9;
+  --blue-dark:#2644b8;
+  --blue-light:#eef1ff;
+  --text:#0f1623;
+  --muted:#8a8fa8;
+  --border:#e4e7f0;
+  --bg:#f4f6fb;
+  --white:#ffffff;
+  --red:#dc2626;
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Background subtle grid */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(58,95,217,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58,95,217,0.04) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+}
+
+/* Soft glow top left */
+body::after{
+  content:'';
+  position:fixed;
+  top:-200px;
+  left:-200px;
+  width:600px;
+  height:600px;
+  background:radial-gradient(circle, rgba(58,95,217,0.08) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+.card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:48px 44px;
+  width:100%;
+  max-width:400px;
+  position:relative;
+  z-index:1;
+  box-shadow:0 4px 32px rgba(15,22,35,0.06);
+  animation:fadeUp .4s ease both;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(16px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:36px;
+}
+
+.brand-badge{
+  width:40px;
+  height:40px;
+  background:linear-gradient(135deg,#4169e1,#2952cc);
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  box-shadow:0 2px 12px rgba(65,105,225,0.35);
+}
+
+.brand-badge svg{
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:#fff;
+  stroke-width:2;
+}
+
+.brand-text{
+  display:flex;
+  flex-direction:column;
+}
+
+.brand-name{
+  font-size:17px;
+  font-weight:600;
+  color:var(--text);
+  letter-spacing:-.01em;
+}
+
+.brand-sub{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:1px;
+}
+
+.heading{
+  font-size:22px;
+  font-weight:600;
+  color:var(--text);
+  letter-spacing:-.02em;
+  margin-bottom:6px;
+}
+
+.subheading{
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:32px;
+  line-height:1.5;
+}
+
+.field{
+  margin-bottom:16px;
+}
+
+.field label{
+  display:block;
+  font-size:12px;
+  font-weight:500;
+  color:#374151;
+  margin-bottom:6px;
+  letter-spacing:.01em;
+}
+
+.field input{
+  width:100%;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 13px;
+  font-size:13.5px;
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  background:#fafbfc;
+  outline:none;
+  transition:border-color .15s, background .15s, box-shadow .15s;
+}
+
+.field input:focus{
+  border-color:var(--blue);
+  background:var(--white);
+  box-shadow:0 0 0 3px rgba(58,95,217,0.1);
+}
+
+.field input.error{
+  border-color:var(--red);
+  background:#fff8f8;
+}
+
+.error-msg{
+  font-size:11.5px;
+  color:var(--red);
+  margin-top:8px;
+  display:none;
+  align-items:center;
+  gap:5px;
+}
+
+.error-msg.show{
+  display:flex;
+}
+
+.btn{
+  width:100%;
+  background:var(--blue);
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  padding:11px;
+  font-size:14px;
+  font-weight:500;
+  font-family:'DM Sans',sans-serif;
+  cursor:pointer;
+  margin-top:8px;
+  transition:background .15s, transform .1s, box-shadow .15s;
+  letter-spacing:.01em;
+  position:relative;
+  overflow:hidden;
+}
+
+.btn:hover{
+  background:var(--blue-dark);
+  box-shadow:0 4px 14px rgba(58,95,217,0.35);
+}
+
+.btn:active{
+  transform:scale(0.99);
+}
+
+.btn.loading{
+  pointer-events:none;
+  color:transparent;
+}
+
+.btn.loading::after{
+  content:'';
+  position:absolute;
+  width:16px;
+  height:16px;
+  border:2px solid rgba(255,255,255,0.4);
+  border-top-color:#fff;
+  border-radius:50%;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  animation:spin .6s linear infinite;
+}
+
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+.divider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:24px 0 0;
+}
+
+.divider-line{
+  flex:1;
+  height:1px;
+  background:var(--border);
+}
+
+.divider-text{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.hint{
+  margin-top:20px;
+  background:var(--blue-light);
+  border:1px solid #d4dcf8;
+  border-radius:8px;
+  padding:11px 13px;
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+}
+
+.hint-icon{
+  width:15px;
+  height:15px;
+  flex-shrink:0;
+  margin-top:1px;
+}
+
+.hint-text{
+  font-size:12px;
+  color:#3a5fd9;
+  line-height:1.55;
+}
+
+.hint-creds{
+  font-family:'DM Mono',monospace;
+  font-size:11.5px;
+  margin-top:5px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  color:#2644b8;
+}
+
+.footer-note{
+  text-align:center;
+  margin-top:28px;
+  font-size:11px;
+  color:var(--muted);
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="brand">
+    <div class="brand-badge">
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="7" width="18" height="13" rx="2"/>
+        <path d="M7 7V5a5 5 0 0110 0v2"/>
+        <circle cx="8" cy="13" r="1.5" fill="white" stroke="none"/>
+        <circle cx="16" cy="13" r="1.5" fill="white" stroke="none"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">RAFElab</span>
+      <span class="brand-sub">Panel de Operaciones</span>
+    </div>
+  </div>
+
+  <div class="heading">Bienvenido</div>
+  <div class="subheading">Ingresá tus credenciales para acceder al panel.</div>
+
+  <div class="field">
+    <label for="email">Email</label>
+    <input type="email" id="email" placeholder="tu@rafelab.com.ar" autocomplete="email">
+  </div>
+
+  <div class="field">
+    <label for="password">Contraseña</label>
+    <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+  </div>
+
+  <div class="error-msg" id="error-msg">
+    <svg class="hint-icon" viewBox="0 0 16 16" fill="none" stroke="#dc2626" stroke-width="1.8"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3M8 10.5v.5"/></svg>
+    <span>Email o contraseña incorrectos.</span>
+  </div>
+
+  <button class="btn" id="btn-login" onclick="handleLogin()">Ingresar</button>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-text">Acceso de demostración</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="hint">
+    <svg class="hint-icon" viewBox="0 0 16 16" fill="none" stroke="#3a5fd9" stroke-width="1.8"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v5M8 5v.5"/></svg>
+    <div>
+      <div class="hint-text">Credenciales de acceso:</div>
+      <div class="hint-creds">
+        <span>adriana@rafelab.com.ar</span>
+        <span>rafe2025</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var VALID_EMAIL = 'adriana@rafelab.com.ar';
+var VALID_PASS  = 'rafe2025';
+
+function handleLogin(){
+  var email = document.getElementById('email').value.trim();
+  var pass  = document.getElementById('password').value;
+  var btn   = document.getElementById('btn-login');
+  var err   = document.getElementById('error-msg');
+
+  err.classList.remove('show');
+  document.getElementById('email').classList.remove('error');
+  document.getElementById('password').classList.remove('error');
+
+  if(!email || !pass){
+    err.querySelector('span').textContent = 'Completá los dos campos.';
+    err.classList.add('show');
+    return;
+  }
+
+  btn.classList.add('loading');
+
+  setTimeout(function(){
+    if(email === VALID_EMAIL && pass === VALID_PASS){
+      window.location.href = 'rafebot-demo.html';
+    } else {
+      btn.classList.remove('loading');
+      document.getElementById('email').classList.add('error');
+      document.getElementById('password').classList.add('error');
+      err.querySelector('span').textContent = 'Email o contraseña incorrectos.';
+      err.classList.add('show');
+    }
+  }, 800);
+}
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter') handleLogin();
+});
+</script>
+</body>
+</html>
